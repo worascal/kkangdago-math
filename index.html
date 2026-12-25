@@ -734,8 +734,10 @@ function onCorrect(){
   state.correct++;
   state.streak++;
   state.bestStreak=Math.max(state.bestStreak,state.streak);
-  var bonus=state.timeLimit===0?0:remainSec();
-  var gained=100+bonus+(state.streak-1)*10;
+  var ratio=state.timeLimit===0?0:Math.max(0,Math.min(1,(state.deadline-Date.now())/(state.timeLimit*1000)));
+  var speedBonus=Math.round(900*ratio*ratio);
+  var streakBonus=(state.streak-1)*10;
+  var gained=100+speedBonus+streakBonus;
   var extra="";
   if(state.streak%3===0 && state.streak<10){ gained+=50; extra=" 3연속 홈런 보너스 +50점!"; }
   state.score+=gained;
@@ -743,7 +745,7 @@ function onCorrect(){
   soundGood();
   var card=$("qCard"); card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
   var praise=pick(["정답이에요!","맞혔어요!","완벽해요!","그렇죠!","멋져요!"]);
-  $("fbMsg").textContent=praise+" +"+gained+"점";
+  $("fbMsg").textContent=praise+" +"+gained+"점 (기본 100 + 속도 보너스 "+speedBonus+(streakBonus?" + 연속 "+streakBonus:"")+")";
   $("fbMsg").className="msg good";
   $("fbDetail").innerHTML=state.streak>=10?"10문제 연속 성공!":("연속 <b>"+state.streak+"문제</b>째 맞히는 중이에요."+extra);
   $("hintBtn").style.display="none"; $("hintText").textContent="";
