@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>초등 수학 게임 | 깡다고 수학</title>
+<title>깡다고 수학 | 초등 수학 게임</title>
 <meta name="description" content="초등학교 1학년 1학기부터 6학년 2학기까지, 학기별 교과 과정에 맞춘 무료 수학 게임. 시간제한, 10연속 정답 도전, 힌트와 키패드로 재미있게 연산 연습." />
 <link rel="canonical" href="https://math.kkangdago.com/" />
-<meta property="og:title" content="초등 수학 게임 | 깡다고 수학" />
+<meta property="og:title" content="깡다고 수학 | 초등 수학 게임" />
 <meta property="og:description" content="초1-1부터 초6-2까지 학기별 수학 게임" />
 <meta property="og:url" content="https://math.kkangdago.com/" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
@@ -225,6 +225,11 @@
     padding:2px 10px 0; margin-right:8px; font-size:15px; background:var(--c,#3a86ff);
   }
   .guide-card p{margin:0; color:var(--sub); font-size:14.5px; line-height:1.65}
+  .guide-more{display:inline-block; margin-top:10px; font-size:14px; font-weight:800; color:var(--c,#3a86ff); text-decoration:none}
+  .guide-more:hover{text-decoration:underline; text-underline-offset:3px}
+  .guide-links{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+  .guide-links a{background:var(--paper); border:2px solid var(--line); border-radius:999px; padding:7px 14px; font-size:14px; font-weight:800; color:var(--ink); text-decoration:none}
+  .guide-links a:hover{border-color:var(--ink)}
   .tips{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px}
   .tip{background:var(--paper); border:2px solid var(--line); border-radius:18px; padding:16px 18px}
   .tip h3{margin:0 0 6px; font-size:16px}
@@ -264,6 +269,7 @@
       <h2>학기별로 뭘 배우나요?</h2>
       <p class="lead">학교 수학은 학기마다 새 개념이 하나씩 얹히는 구조예요. 지금 학기가 어렵게 느껴진다면, 바로 앞 학기부터 다시 풀어보는 게 가장 빠른 길이에요.</p>
       <div class="guide-grid" id="guideGrid"></div>
+      <nav class="guide-links" aria-label="학기별 학습 안내"><a href="guide/1-1.html">1-1 안내</a><a href="guide/1-2.html">1-2 안내</a><a href="guide/2-1.html">2-1 안내</a><a href="guide/2-2.html">2-2 안내</a><a href="guide/3-1.html">3-1 안내</a><a href="guide/3-2.html">3-2 안내</a><a href="guide/4-1.html">4-1 안내</a><a href="guide/4-2.html">4-2 안내</a><a href="guide/5-1.html">5-1 안내</a><a href="guide/5-2.html">5-2 안내</a><a href="guide/6-1.html">6-1 안내</a><a href="guide/6-2.html">6-2 안내</a></nav>
       <div class="tips">
         <div class="tip">
           <h3>짧게, 매일</h3>
@@ -279,7 +285,7 @@
         </div>
       </div>
     </section>
-    <footer>초등 수학 게임 · 1학년 1학기부터 6학년 2학기까지 12단계</footer>
+    <footer>깡다고 수학 · 초등 수학 게임 · 1학년 1학기부터 6학년 2학기까지 12단계<br /><a href="https://www.kkangdago.com">깡다고 포탈</a> · <a href="privacy.html">개인정보처리방침</a></footer>
   </section>
 
   <!-- ===== game ===== -->
@@ -561,7 +567,7 @@ function renderLevels(){
         '<span class="sem-top"><span class="sem-badge">'+l.id+'</span><span class="sem-go">시작하기 →</span></span>'+
         '<span class="sem-topics">'+l.topics+'</span>'+
         '<span class="sem-ex">예시 문제 <b>'+l.example+'</b></span></button>';
-      ghtml+='<div class="guide-card" style="--c:'+l.color+'"><h3><span class="tag">'+l.id+'</span>'+l.topics+'</h3><p>'+l.guide+'</p></div>';
+      ghtml+='<div class="guide-card" style="--c:'+l.color+'"><h3><span class="tag">'+l.id+'</span>'+l.topics+'</h3><p>'+l.guide+'</p><a class="guide-more" href="guide/'+l.id+'.html">'+l.grade+'학년 '+l.sem+'학기 자세히 보기 →</a></div>';
     });
     html+='</div></div>';
   }

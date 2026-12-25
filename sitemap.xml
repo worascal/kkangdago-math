@@ -1,2 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://math.kkangdago.com/</loc></url><url><loc>https://math.kkangdago.com/privacy.html</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://math.kkangdago.com/</loc></url>
+  <url><loc>https://math.kkangdago.com/privacy.html</loc></url>
+  <url><loc>https://math.kkangdago.com/guide/1-1.html</loc></url>
+  <url><loc>https://math.kkangdago.com/guide/1-2.html</loc></url>
+  <url><loc>https://math.kkangdago.com/guide/2-1.html</loc></url>
+  <url><loc>https://math.kkangdago.com/guide/2-2.html</loc></url>
+  <url><loc>https://math.kkangdago.com/guide/3-1.html</loc></url>
+  <url><loc>https://math.kkangdago.com/guide/3-2.html</loc></url>
+  <url><loc>https://math.kkangdago.com/guide/4-1.html</loc></url>
+  <url><loc>https://math.kkangdago.com/guide/4-2.html</loc></url>
+  <url><loc>https://math.kkangdago.com/guide/5-1.html</loc></url>
+  <url><loc>https://math.kkangdago.com/guide/5-2.html</loc></url>
+  <url><loc>https://math.kkangdago.com/guide/6-1.html</loc></url>
+  <url><loc>https://math.kkangdago.com/guide/6-2.html</loc></url>
+</urlset>
