@@ -262,8 +262,8 @@ function goHome(fromHistory){
 }
 function updateStats(){
   $("scoreV").textContent=fmt(state.score);
-  var scoreLabel=$("scoreV").parentNode.querySelector(".k");
-  if(scoreLabel) scoreLabel.textContent=state.bestScore>0?("점수 · 최고 "+fmt(state.bestScore)):"점수";
+  var banner=$("bestBanner");
+  if(banner) banner.innerHTML="🏆 최고점수 <b>"+fmt(Math.max(state.bestScore,state.score))+"점</b>";
   $("streakV").textContent=state.streak;
   $("correctV").textContent=state.correct;
   var dots="";

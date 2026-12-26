@@ -426,3 +426,5 @@ td+td{border:0}
 #keypad [data-key="/"]{font-size:16px;color:var(--accent);background:var(--soft)}
 
 #home[hidden]{display:none} body>footer{text-align:center;padding:24px;font-size:14px;color:var(--sub)} body>footer a{color:inherit}
+.best-banner{text-align:center;font-family:"Jua",sans-serif;font-size:clamp(24px,6vw,32px);line-height:1.25;color:var(--ink);background:var(--yellow);border-radius:18px;padding:10px 16px;margin:0 0 12px;box-shadow:var(--shadow)}
+.best-banner b{font-variant-numeric:tabular-nums}
