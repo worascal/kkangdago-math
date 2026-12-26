@@ -264,21 +264,36 @@ function recordBest(){
 var SB_URL="https://ustqxqhdnwtqioljobyd.supabase.co";
 var SB_KEY="sb_publishable_fVwg5dmS-RJJRJQopPrhaw_3BfN6hRn";
 var KK_SUBJECT="math";
+
+function kkCookieGet(name){
+  var m=document.cookie.match(new RegExp("(?:^|; )"+name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"=([^;]*)"));
+  return m?decodeURIComponent(m[1]):"";
+}
+function kkCookieSet(name,value){
+  try{ document.cookie=name+"="+encodeURIComponent(value)+"; Domain=.kkangdago.com; Path=/; Max-Age=31536000; SameSite=Lax"; }catch(e){}
+}
+function kkStoreGet(key){
+  var v=kkCookieGet(key);
+  if(v) return v;
+  try{ v=localStorage.getItem(key)||""; }catch(e){ v=""; }
+  if(v) kkCookieSet(key,v);
+  return v;
+}
+function kkStoreSet(key,value){
+  kkCookieSet(key,value);
+  try{ localStorage.setItem(key,value); }catch(e){}
+}
 function kkDeviceId(){
-  try{
-    var id=localStorage.getItem("kk-device-id");
-    if(!id){ id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"d"+Date.now()+Math.random().toString(36).slice(2,12);
-      localStorage.setItem("kk-device-id",id); }
-    return id;
-  }catch(e){ return "anon-device"; }
+  var id=kkStoreGet("kk-device-id");
+  if(!id){ id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"d"+Date.now()+Math.random().toString(36).slice(2,12);
+    kkStoreSet("kk-device-id",id); }
+  return id;
 }
-function kkGrade(){
-  try{ var g=parseInt(localStorage.getItem("kk-grade"),10); return (g>=1&&g<=7)?g:0; }catch(e){ return 0; }
-}
+function kkGrade(){ var g=parseInt(kkStoreGet("kk-grade"),10); return (g>=1&&g<=7)?g:0; }
 function kkPractice(){
   return !!(state.level && kkGrade() && kkGrade()!==state.level.grade);
 }
-function kkNickname(){ try{ return localStorage.getItem("kk-nickname")||""; }catch(e){ return ""; } }
+function kkNickname(){ return kkStoreGet("kk-nickname"); }
 function kkEsc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function kkRankKey(){ return state.level?KK_SUBJECT+"|"+state.level.id+"|"+state.level.topics:""; }
 function sbFetch(path,opts){
@@ -402,7 +417,7 @@ function askNickname(manual,context){
       .then(function(r){
         if(!r) return;
         if(r.status===409){ err.textContent="이미 쓰는 이름이에요. 다른 이름으로 정해주세요."; return; }
-        try{ localStorage.setItem("kk-nickname",name); localStorage.setItem("kk-grade",String(selGrade)); }catch(e){}
+        kkStoreSet("kk-nickname",name); kkStoreSet("kk-grade",String(selGrade));
         close();
         if(state.bestScore>0) submitScore(); else renderBanner();
       })
