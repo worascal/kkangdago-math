@@ -199,7 +199,7 @@ LEVELS[9].gens[5]=function(){
 var state={
   level:null, score:0, streak:0, correct:0, total:0,
   timeLimit:60, deadline:0, timerId:null, locked:false,
-  current:null, lastText:"", sound:true, bestStreak:0
+  current:null, lastText:"", sound:true, bestStreak:0, bestScore:0, bestKey:""
 };
 var $=function(id){ return document.getElementById(id); };
 
@@ -232,6 +232,8 @@ function startLevel(id,unit){
   kkFromHistory=false;
   state.level={...LEVELS.find(l=>l.id===id),topics:unit.name,gens:unit.gens};
   state.score=0; state.streak=0; state.correct=0; state.total=0; state.bestStreak=0; state.lastText="";
+  state.bestKey="kk-best-math-"+id+"-"+(unit?unit.name:"");
+  try{ state.bestScore=Number(localStorage.getItem(state.bestKey))||0; }catch(e){ state.bestScore=0; }
   $("home").style.display="none";
   $("game").classList.add("on");
   $("levelTitle").innerHTML=state.level.id+" 단계<small>"+state.level.topics+"</small>";
@@ -240,6 +242,15 @@ function startLevel(id,unit){
   window.scrollTo(0,0);
   updateStats();
   nextProblem();
+}
+
+function recordBest(){
+  if(state.score>state.bestScore){
+    state.bestScore=state.score;
+    try{ localStorage.setItem(state.bestKey,String(state.bestScore)); }catch(e){}
+    return true;
+  }
+  return false;
 }
 function goHome(fromHistory){
   if(!fromHistory && history.state && history.state.kkGame){ history.back(); return; }
@@ -251,6 +262,8 @@ function goHome(fromHistory){
 }
 function updateStats(){
   $("scoreV").textContent=fmt(state.score);
+  var scoreLabel=$("scoreV").parentNode.querySelector(".k");
+  if(scoreLabel) scoreLabel.textContent=state.bestScore>0?("점수 · 최고 "+fmt(state.bestScore)):"점수";
   $("streakV").textContent=state.streak;
   $("correctV").textContent=state.correct;
   var dots="";
@@ -390,13 +403,14 @@ function onCorrect(){
   else setTimeout(nextProblem,1100);
 }
 function onWrong(timeout){
-  state.streak=0;
+  var runScore=state.score, isBest=recordBest();
+  state.streak=0; state.score=0; state.correct=0;
   updateStats();
   soundBad();
   var card=$("qCard"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
   $("fbMsg").textContent=timeout?"시간이 다 됐어요":"아쉬워요";
   $("fbMsg").className="msg bad";
-  $("fbDetail").innerHTML="정답은 <b>"+state.current.display+"</b>이에요. 연속 기록은 처음부터 다시 시작해요."+
+  $("fbDetail").innerHTML="정답은 <b>"+state.current.display+"</b>이에요. 이번 도전 <b>"+fmt(runScore)+"점</b>"+(isBest&&runScore>0?" 최고 기록이에요!":" (최고 "+fmt(state.bestScore)+"점)")+" 점수는 0점부터 다시 시작해요."+
     (state.current.hint?"<br />"+state.current.hint:"");
   $("hintBtn").style.display="none"; $("hintText").textContent="";
   $("fbAction").innerHTML='<button type="button" class="next-btn" id="nextBtn">다음 문제 →</button>';
@@ -411,7 +425,8 @@ function onTimeout(){
 }
 function celebrate(){
   soundWin();
-  $("celebText").innerHTML=state.level.id+" 단계에서 10문제를 연속으로 맞혔어요.<br />지금 점수는 <b>"+fmt(state.score)+"점</b>, 맞힌 문제는 모두 "+state.correct+"문제예요.";
+  var isBest=recordBest(); updateStats();
+  $("celebText").innerHTML=state.level.id+" 단계에서 10문제를 연속으로 맞혔어요.<br />이번 도전 점수는 <b>"+fmt(state.score)+"점</b>"+(isBest?" 최고 기록이에요!":" (최고 "+fmt(state.bestScore)+"점)")+"예요.";
   $("overlay").classList.add("on");
   var colors=["#ff6b5e","#ffc93c","#2ec4a6","#3a86ff","#e5488c"];
   for(var i=0;i<60;i++){
@@ -456,7 +471,7 @@ $("backBtn").addEventListener("click",goHome);
 $("changeBtn").addEventListener("click",goHome);
 $("againBtn").addEventListener("click",function(){
   $("overlay").classList.remove("on");
-  state.streak=0; updateStats(); nextProblem();
+  state.streak=0; state.score=0; state.correct=0; updateStats(); nextProblem();
 });
 $("hintBtn").addEventListener("click",function(){
   $("hintText").textContent=state.current&&state.current.hint?state.current.hint:"천천히 한 단계씩 계산해보세요.";
