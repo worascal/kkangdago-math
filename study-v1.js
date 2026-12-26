@@ -454,13 +454,14 @@ function startTimer(){
     return;
   }
   bar.classList.remove("off","low"); sec.classList.remove("low");
-  state.deadline=Date.now()+state.timeLimit*1000;
+  state.effLimit=state.timeLimit*((state.current&&state.current.timeMul)||1);
+  state.deadline=Date.now()+state.effLimit*1000;
   tick();
   state.timerId=setInterval(tick,100);
   function tick(){
     var remain=Math.max(0,state.deadline-Date.now());
     var s=Math.ceil(remain/1000);
-    fill.style.width=(remain/(state.timeLimit*1000)*100)+"%";
+    fill.style.width=(remain/(state.effLimit*1000)*100)+"%";
     sec.textContent=s+"초";
     if(s<=10){ bar.classList.add("low"); sec.classList.add("low"); }
     if(remain<=0){ stopTimer(); onTimeout(); }
@@ -522,12 +523,14 @@ function onCorrect(){
   state.correct++;
   state.streak++;
   state.bestStreak=Math.max(state.bestStreak,state.streak);
-  var ratio=state.timeLimit===0?0:Math.max(0,Math.min(1,(state.deadline-Date.now())/(state.timeLimit*1000)));
+  var ratio=state.timeLimit===0?0:Math.max(0,Math.min(1,(state.deadline-Date.now())/((state.effLimit||state.timeLimit)*1000)));
   var speedBonus=Math.round(900*ratio*ratio);
   var streakBonus=(state.streak-1)*10;
   var gained=100+speedBonus+streakBonus;
   var extra="";
   if(state.streak%3===0 && state.streak<10){ gained+=50; extra=" 3연속 홈런 보너스 +50점!"; }
+  var mult=(state.current&&state.current.mult)||1;
+  if(mult!==1){ gained=Math.round(gained*mult); extra+=" 심화 문제 "+mult+"배 점수!"; }
   state.score+=gained;
   updateStats();
   soundGood();
@@ -649,6 +652,108 @@ const groupsByTerm=[
 [[2,3],[0],[1],[4,5]],[[2,4],[0,1],[3],[5]],
 [[],[0,1],[4],[2,3],[5]],[[2,5],[0,1],[3],[4]],
 [[0],[1,2],[5],[3],[4]],[[1,2],[0],[3],[4],[5]]];
+
+/* ================= 문장제 심화 (저학년 짧게, 고학년 길게, 1.5배 점수) ================= */
+var KK_NAMES=["민준","서연","지호","하은","도윤","수아","예준","지아","시우","연우"];
+var KK_ITEMS=[["구슬","개"],["스티커","장"],["사탕","개"],["연필","자루"],["카드","장"],["딱지","개"]];
+function kkSubj(n){ var c=n.charCodeAt(n.length-1)-0xAC00; return n+((c>=0&&c%28!==0)?"이는":"는"); }
+function W(text,answer,display,hint,grade){
+  var p=P("문장제 심화",text,answer,display,hint);
+  p.mult=1.5; p.timeMul=grade<=2?2:1.5;
+  return p;
+}
+var WP=[
+[ // 1-1
+ function(){ var n=pick(KK_NAMES),it=pick(KK_ITEMS),a=ri(2,6),b=ri(1,9-a);
+   return W(kkSubj(n)+" "+it[0]+" "+a+it[1]+"가 있어요. "+b+it[1]+"를 더 받으면 모두 몇 "+it[1]+"일까요?",a+b,(a+b)+it[1],a+"에 "+b+"를 더해요.",1); },
+ function(){ var n=pick(KK_NAMES),it=pick(KK_ITEMS),a=ri(4,9),b=ri(1,a-1);
+   return W(kkSubj(n)+" "+it[0]+" "+a+it[1]+" 중 "+b+it[1]+"를 친구에게 줬어요. 남은 "+it[0]+"은 몇 "+it[1]+"일까요?",a-b,(a-b)+it[1],a+"에서 "+b+"를 빼요.",1); }
+],
+[ // 1-2
+ function(){ var n=pick(KK_NAMES),it=pick(KK_ITEMS),a=ri(6,9),b=ri(11-a,9);
+   return W(kkSubj(n)+" "+it[0]+" "+a+it[1]+"를 가지고 있고, 동생은 "+b+it[1]+"를 가지고 있어요. 둘을 합치면 몇 "+it[1]+"일까요?",a+b,(a+b)+it[1],"먼저 10을 만들어 더해요.",1); },
+ function(){ var n=pick(KK_NAMES),a=ri(12,18),b=ri(3,9);
+   return W("교실에 학생이 "+a+"명 있어요. "+b+"명이 운동장으로 나가면 교실에는 몇 명이 남을까요?",a-b,(a-b)+"명",a+"에서 "+b+"를 빼요.",1); }
+],
+[ // 2-1
+ function(){ var n=pick(KK_NAMES),it=pick(KK_ITEMS),a=ri(25,68),b=ri(14,29);
+   return W(kkSubj(n)+" "+it[0]+" "+a+it[1]+"를 모았어요. 오늘 "+b+it[1]+"를 더 모으면 모두 몇 "+it[1]+"가 될까요?",a+b,(a+b)+it[1],"일의 자리부터 더해요.",2); },
+ function(){ var a=ri(3,9),b=ri(3,9);
+   return W("한 상자에 사과가 "+a+"개씩 들어 있어요. "+b+"상자에는 사과가 모두 몇 개 들어 있을까요?",a*b,(a*b)+"개",a+"를 "+b+"번 더한 것과 같아요.",2); }
+],
+[ // 2-2
+ function(){ var n=pick(KK_NAMES),it=pick(KK_ITEMS),a=ri(34,89),b=ri(15,38),c=ri(11,29);
+   return W(kkSubj(n)+" "+it[0]+" "+a+it[1]+" 중 "+b+it[1]+"를 동생에게 주고, "+c+it[1]+"를 새로 샀어요. 지금 "+it[0]+"은 몇 "+it[1]+"일까요?",a-b+c,(a-b+c)+it[1],"먼저 빼고, 그다음 더해요.",2); },
+ function(){ var a=ri(2,9),b=ri(2,9);
+   return W("학생 "+(a*b)+"명이 한 줄에 "+a+"명씩 서면 모두 몇 줄이 될까요?",b,b+"줄",(a*b)+" 안에 "+a+"가 몇 번 들어가는지 생각해요.",2); }
+],
+[ // 3-1
+ function(){ var a=ri(3,9),b=ri(12,49);
+   return W("한 봉지에 사탕이 "+b+"개씩 들어 있어요. "+a+"봉지를 사면 사탕은 모두 몇 개일까요?",a*b,(a*b)+"개",b+" × "+a+"를 계산해요.",3); },
+ function(){ var b=ri(3,9),q=ri(6,19);
+   return W("귤 "+(b*q)+"개를 한 상자에 "+b+"개씩 담으려고 해요. 상자는 몇 개 필요할까요?",q,q+"개",(b*q)+" ÷ "+b+"를 계산해요.",3); },
+ function(){ var n=pick(KK_NAMES),a=ri(126,489),b=ri(118,396);
+   return W(n+"이는 첫날 줄넘기를 "+a+"번, 둘째 날 "+b+"번 했어요. 이틀 동안 모두 몇 번 했을까요?",a+b,(a+b)+"번","일의 자리부터 차례로 더해요.",3); }
+],
+[ // 3-2
+ function(){ var a=ri(12,39),b=ri(12,39);
+   return W("한 줄에 의자가 "+a+"개씩 "+b+"줄 놓여 있어요. 의자는 모두 몇 개일까요?",a*b,(a*b)+"개",a+" × "+b+"를 계산해요.",3); },
+ function(){ var b=ri(3,9),q=ri(24,89);
+   return W("책 "+(b*q)+"권을 책꽂이 "+b+"칸에 똑같이 나눠 꽂으면 한 칸에 몇 권씩 꽂을 수 있을까요?",q,q+"권",(b*q)+" ÷ "+b+"를 계산해요.",3); },
+ function(){ var d=pick([4,5,6,8]),a=ri(1,d-1),b=ri(1,d-a);
+   return W("피자 한 판 중 동생이 "+a+"/"+d+"를 먹고, 형이 "+b+"/"+d+"를 먹었어요. 두 사람이 먹은 양은 전체의 얼마일까요?",(a+b)/d,fracStr(a+b,d),"분모는 그대로, 분자끼리 더해요.",3); }
+],
+[ // 4-1
+ function(){ var a=ri(124,489),b=ri(12,49);
+   return W("공장에서 하루에 장난감을 "+a+"개씩 만들어요. "+b+"일 동안 만들면 모두 몇 개가 될까요?",a*b,fmt(a*b)+"개",a+" × "+b+"를 계산해요.",4); },
+ function(){ var b=ri(12,39),q=ri(12,49);
+   return W("연필 "+fmt(b*q)+"자루를 한 상자에 "+b+"자루씩 담으면 상자는 몇 개 필요할까요?",q,q+"개",fmt(b*q)+" ÷ "+b+"를 계산해요.",4); },
+ function(){ var a=ri(35,85),b=ri(25,75);
+   return W("삼각형의 두 각이 "+a+"°와 "+b+"°일 때, 나머지 한 각은 몇 도일까요?",180-a-b,(180-a-b)+"°","삼각형 세 각의 합은 180°예요.",4); }
+],
+[ // 4-2
+ function(){ var d=pick([5,6,8,10]),a=ri(1,d-2),b=ri(1,d-a-1);
+   return W("물통에 물이 가득 차 있어요. 오전에 전체의 "+a+"/"+d+"를 쓰고 오후에 "+b+"/"+d+"를 더 썼다면, 남은 물은 전체의 얼마일까요?",(d-a-b)/d,fracStr(d-a-b,d),"1에서 쓴 양을 차례로 빼요.",4); },
+ function(){ var b=dec(ri(12,48)/10),a=dec(b+ri(15,45)/10);
+   return W("리본이 "+a+"m 있어요. 선물 포장에 "+b+"m를 쓰면 몇 m가 남을까요?",dec(a-b),dec(a-b)+"m","소수점 위치를 맞춰 빼요.",4); },
+ function(){ var a=ri(3,9),b=dec(ri(12,48)/10);
+   return W("한 병에 주스가 "+b+"L씩 들어 있어요. "+a+"병에는 주스가 모두 몇 L 들어 있을까요?",dec(a*b),dec(a*b)+"L",b+" × "+a+"를 계산해요.",4); }
+],
+[ // 5-1
+ function(){ var d1=pick([3,4,5,6]),d2=pick([4,5,6,8]),a=ri(1,d1-1),b=ri(1,d2-1),n=a*d2+b*d1,d=d1*d2;
+   return W("엄마는 밀가루 "+a+"/"+d1+"kg과 설탕 "+b+"/"+d2+"kg을 샀어요. 두 가루의 무게를 합치면 몇 kg일까요?",n/d,fracStr(n,d)+"kg","분모를 통분한 뒤 분자끼리 더해요.",5); },
+ function(){ var w=ri(8,24),h=ri(6,18);
+   return W("가로 "+w+"m, 세로 "+h+"m인 직사각형 모양 텃밭이 있어요. 이 텃밭의 넓이는 몇 m²일까요?",w*h,(w*h)+"m²","가로 × 세로를 계산해요.",5); },
+ function(){ var a=ri(24,72),b=ri(18,60),g=gcd(a,b);
+   return W("사과 "+a+"개와 배 "+b+"개를 남김없이 똑같이 나눠 담으려고 해요. 가장 많이 몇 봉지로 나눌 수 있을까요?",g,g+"봉지","두 수의 최대공약수를 구해요.",5); }
+],
+[ // 5-2
+ function(){ var a=dec(ri(15,95)/10),b=ri(3,9);
+   return W("자동차가 한 시간에 "+a+"km씩 달려요. 같은 속도로 "+b+"시간 달리면 모두 몇 km를 갈 수 있을까요?",dec(a*b),dec(a*b)+"km",a+" × "+b+"를 계산해요.",5); },
+ function(){ var m=ri(72,92),d1=ri(-10,10),d2=ri(-10,10),s1=m+d1,s2=m+d2,s3=m-d1-d2;
+   return W("세 번의 시험 점수가 "+s1+"점, "+s2+"점, "+s3+"점이에요. 세 시험의 평균은 몇 점일까요?",m,m+"점","세 점수를 모두 더한 뒤 3으로 나눠요.",5); },
+ function(){ var w=ri(4,12),d=ri(3,9),h=ri(3,8);
+   return W("가로 "+w+"cm, 세로 "+d+"cm, 높이 "+h+"cm인 직육면체 상자에 물을 가득 채우면 몇 cm³가 들어갈까요?",w*d*h,(w*d*h)+"cm³","가로 × 세로 × 높이를 계산해요.",5); }
+],
+[ // 6-1
+ function(){ var price=pick([20000,30000,40000,50000,60000,80000]),pct=pick([10,20,25,30,40,50]);
+   return W("정가 "+fmt(price)+"원인 가방을 "+pct+"% 할인해서 사려고 해요. 얼마를 내야 할까요?",price*(100-pct)/100,fmt(price*(100-pct)/100)+"원","할인 금액을 먼저 구해 정가에서 빼요.",6); },
+ function(){ var d1=pick([3,4,5,6]),a=ri(1,d1-1),b=ri(2,6);
+   return W("주스 "+a+"/"+d1+"L를 "+b+"명이 똑같이 나눠 마시면 한 명은 몇 L를 마실까요?",a/(d1*b),fracStr(a,d1*b)+"L","분수를 자연수로 나누면 분모에 그 수를 곱해요.",6); },
+ function(){ var r=pick([3,5,10,15,20]);
+   return W("반지름이 "+r+"m인 원 모양 연못이 있어요. 연못의 넓이는 몇 m²일까요? (원주율 3.14)",dec(r*r*3.14),dec(r*r*3.14)+"m²","반지름 × 반지름 × 3.14를 계산해요.",6); }
+],
+[ // 6-2
+ function(){ var a=ri(2,7),b=ri(2,7),unit=ri(3,12); if(a===b)b+=1;
+   var total=(a+b)*unit,small=Math.min(a,b)*unit;
+   return W("용돈 "+fmt(total*1000)+"원을 형과 동생이 "+a+" : "+b+"의 비로 나눠 가지려고 해요. 더 적게 받는 사람은 얼마를 받을까요?",small*1000,fmt(small*1000)+"원","전체를 "+(a+b)+"등분한 한 몫을 먼저 구해요.",6); },
+ function(){ var a=ri(3,8),b=ri(3,8),c=ri(2,6);
+   return W("상의 "+a+"벌, 하의 "+b+"벌, 모자 "+c+"개가 있어요. 상의·하의·모자를 하나씩 골라 입는 방법은 모두 몇 가지일까요?",a*b*c,(a*b*c)+"가지","각각의 경우의 수를 모두 곱해요.",6); },
+ function(){ var a=dec(ri(25,95)/10),b=ri(3,8),c=ri(2,15),ans=dec(a*b-c); if(ans<=0){c=1;ans=dec(a*b-1);}
+   return W("한 상자에 "+a+"kg씩 든 쌀 "+b+"상자에서 "+c+"kg을 덜어냈어요. 남은 쌀은 몇 kg일까요?",ans,ans+"kg","곱셈을 먼저 계산하고 그다음 뺄셈을 해요.",6); }
+]
+];
+
 function mathUnits(l,i){
  const sets=groupsByTerm[i].map(ids=>ids.map(n=>l.gens[n]));
  if(i===0)sets[0]=[()=>{let n=ri(1,9);return P('9까지의 수','●'.repeat(n)+'\n모두 몇 개일까요?',n,null,'왼쪽부터 한 개씩 세어 보세요.')}],sets[1].push(l.gens[3]);
@@ -660,6 +765,7 @@ function mathUnits(l,i){
  sets[4].push(()=>{let n=ri(2,8),k=ri(2,10);return P('삼각형의 넓이','밑변 '+(2*n)+'cm, 높이 '+k+'cm인 삼각형의 넓이는 몇 cm²?',n*k,null,'밑변과 높이를 곱한 뒤 2로 나눠요.')})
  }
  if(i===10)sets[4].push(()=>{let r=ri(2,10);return P('원의 넓이','반지름 '+r+'cm인 원의 넓이는 몇 cm²? (원주율 3.14)',dec(r*r*3.14),null,'반지름 × 반지름 × 원주율')});
+ guides[i].push('문장제 심화'); sets.push(WP[i]);
  return guides[i].map((name,n)=>({name,gens:sets[n]}))
 }
 
