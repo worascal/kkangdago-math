@@ -383,7 +383,7 @@ function kkLoadUnitTops(){
 (function(){
   var st=document.createElement("style");
   st.textContent=".best-banner{overflow-wrap:break-word;word-break:keep-all}"
-    +".best-banner .rank-nick{font-size:clamp(15px,4.2vw,18px);line-height:1.3;margin-bottom:1px;overflow-wrap:anywhere}"
+    +".best-banner .rank-nick{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;font-size:clamp(15px,4.2vw,18px);line-height:1.3;margin-bottom:1px;overflow-wrap:anywhere}"
     +".best-banner .rank-top{opacity:.92}"
     +".best-banner .rank-btn{white-space:nowrap}"
     +".unit span{flex-wrap:wrap}"
@@ -417,11 +417,7 @@ function renderBanner(){
   }else{
     line2="순위 불러오는 중…";
   }
-  if(kkNickname()){
-    var nickBtn='<button type="button" class="rank-btn" onclick="askNickname(true)">닉네임 바꾸기</button>';
-    line2=line2?line2+" · "+nickBtn:nickBtn;
-  }
-  var nickLine=kkNickname()?'<div class="rank-nick">내 닉네임: <b>'+kkEsc(kkNickname())+"</b> 님</div>":"";
+  var nickLine=kkNickname()?'<div class="rank-nick"><span>내 닉네임: <b>'+kkEsc(kkNickname())+'</b> 님</span><button type="button" class="rank-btn" onclick="askNickname(true)">닉네임 바꾸기</button></div>':"";
   banner.innerHTML=nickLine+line1+kkTopLine()+(line2?'<div class="rank-line">'+line2+"</div>":"");
 }
 function fetchRank(){
