@@ -276,7 +276,7 @@ function kkGrade(){
   try{ var g=parseInt(localStorage.getItem("kk-grade"),10); return (g>=1&&g<=7)?g:0; }catch(e){ return 0; }
 }
 function kkPractice(){
-  return !!(state.level && kkGrade() && kkGrade()>state.level.grade);
+  return !!(state.level && kkGrade() && kkGrade()!==state.level.grade);
 }
 function kkNickname(){ try{ return localStorage.getItem("kk-nickname")||""; }catch(e){ return ""; } }
 function kkEsc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -296,7 +296,7 @@ function renderBanner(){
   var line1="🏆 내 최고점수 <b>"+fmt(best)+"점</b>";
   var line2="";
   if(kkPractice()){
-    line2="연습 모드예요. 순위는 자기 학년 이상 단원에서만 올라가요";
+    line2=kkGrade()>state.level.grade?"연습 모드예요. 순위는 자기 학년 단원에서만 올라가요":"도전 모드예요. 점수는 1.2배지만 순위는 자기 학년 단원에서만 올라가요";
   }else if(state.rank && state.rankKey===kkRankKey()){
     line1+=" · <b>"+state.rank.rank+"위</b> / 전체 "+fmt(Math.max(state.rank.total,state.rank.rank))+"명";
     if(state.rank.nextScore!=null)
@@ -316,7 +316,7 @@ function renderBanner(){
 function fetchRank(){
   if(!state.level||state.bestScore<=0||!kkNickname()){ renderBanner(); return Promise.resolve(); }
   var key=kkRankKey();
-  var base="subject=eq."+KK_SUBJECT+"&level=eq."+encodeURIComponent(state.level.id)+"&unit=eq."+encodeURIComponent(state.level.topics)+"&player_grade=lte."+state.level.grade;
+  var base="subject=eq."+KK_SUBJECT+"&level=eq."+encodeURIComponent(state.level.id)+"&unit=eq."+encodeURIComponent(state.level.topics)+"&player_grade=eq."+state.level.grade;
   return Promise.all([
     sbCount(base+"&score=gt."+state.bestScore),
     sbCount(base),
