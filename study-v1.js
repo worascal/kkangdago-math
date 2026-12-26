@@ -254,6 +254,7 @@ function recordBest(){
 }
 function goHome(fromHistory){
   if(!fromHistory && history.state && history.state.kkGame){ history.back(); return; }
+  recordBest();
   stopTimer();
   $("overlay").classList.remove("on");
   $("game").classList.remove("on");
