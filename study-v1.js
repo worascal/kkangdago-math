@@ -332,7 +332,7 @@ function fetchRank(){
   }).catch(function(){});
 }
 function submitScore(){
-  if(!state.level||state.bestScore<=0||!kkNickname()||!kkGrade()||kkPractice()){ renderBanner(); return Promise.resolve(); }
+  if(!state.level||state.bestScore<=0||!kkNickname()||!kkGrade()){ renderBanner(); return Promise.resolve(); }
   var row={device_id:kkDeviceId(),nickname:kkNickname(),subject:KK_SUBJECT,
     level:state.level.id,unit:state.level.topics,score:state.bestScore,
     streak:Math.min(state.bestStreak||0,10),player_grade:kkGrade(),updated_at:new Date().toISOString()};
