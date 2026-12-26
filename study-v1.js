@@ -290,7 +290,7 @@ function renderBanner(){
   var line1="🏆 내 최고점수 <b>"+fmt(best)+"점</b>";
   var line2="";
   if(state.rank && state.rankKey===kkRankKey()){
-    line1+=" · <b>"+state.rank.rank+"위</b>";
+    line1+=" · <b>"+state.rank.rank+"위</b> / 전체 "+fmt(Math.max(state.rank.total,state.rank.rank))+"명";
     if(state.rank.nextScore!=null)
       line2="⬆️ "+(state.rank.rank-1)+"위 "+kkEsc(state.rank.nextName)+"("+fmt(state.rank.nextScore)+"점)까지 <b>"+fmt(state.rank.nextScore-state.bestScore+1)+"점</b> 남았어요";
     else if(state.rank.total>1) line2="👑 현재 1등이에요. 기록을 지켜보세요!";
