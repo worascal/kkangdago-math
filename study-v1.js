@@ -349,10 +349,10 @@ function askNickname(manual,context){
   wrap.id="nickModal"; wrap.className="nick-modal";
   wrap.innerHTML='<div class="nick-card"><div class="nick-title">닉네임을 정해주세요</div>'+
     '<p>순위에 이 이름이 떠요. 로그인 없이 한 번만 정하면 돼요.</p>'+
-    '<input id="nickInput" maxlength="12" placeholder="예: 태웅이" autocomplete="off" />'+
+    '<input id="nickInput" maxlength="12" autocomplete="off" />'+
     '<div class="nick-err" id="nickErr"></div>'+
     '<div class="nick-btns"><button type="button" id="nickLater">나중에</button>'+
-    '<button type="button" id="nickOk" class="nick-ok">이 이름으로 할래요</button></div></div>';
+    '<button type="button" id="nickOk" class="nick-ok">시작하기</button></div></div>';
   document.body.appendChild(wrap);
   var input=document.getElementById("nickInput");
   input.value=kkNickname();
@@ -418,7 +418,7 @@ function renderAnswerInputs(p){
   }else{
     html='<div class="ans-field"><label for="ansMain">정답</label><input class="ans-input" id="ansMain" inputmode="none" autocomplete="off" placeholder="?" /></div>';
   }
-  html+='<button class="check-btn" id="checkBtn" type="submit">확인</button>';
+  html+='<button class="check-btn" id="checkBtn" type="submit">시작하기</button>';
   row.innerHTML=html;
   Array.prototype.forEach.call(row.querySelectorAll(".ans-input"),function(inp){
     inp.addEventListener("focus",function(){ activeInput=inp; });
