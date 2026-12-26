@@ -226,7 +226,10 @@ function soundBad(){ beep(220,.25,"triangle"); }
 function soundWin(){ [784,988,1175,1568].forEach(function(f,i){ setTimeout(function(){beep(f,.28);},i*140); }); }
 
 /* ================= game flow ================= */
+var kkFromHistory=false;
 function startLevel(id,unit){
+  if(!kkFromHistory) history.pushState({kkGame:true,level:id,unit:unit?unit.name:""},"","#"+id);
+  kkFromHistory=false;
   state.level={...LEVELS.find(l=>l.id===id),topics:unit.name,gens:unit.gens};
   state.score=0; state.streak=0; state.correct=0; state.total=0; state.bestStreak=0; state.lastText="";
   $("home").style.display="none";
@@ -238,7 +241,8 @@ function startLevel(id,unit){
   updateStats();
   nextProblem();
 }
-function goHome(){
+function goHome(fromHistory){
+  if(!fromHistory && history.state && history.state.kkGame){ history.back(); return; }
   stopTimer();
   $("overlay").classList.remove("on");
   $("game").classList.remove("on");
@@ -561,3 +565,19 @@ for(const key of ['backBtn','changeBtn'])document.getElementById(key).addEventLi
 }));
 const picker=document.querySelector('.trail select');
 if(picker)picker.onchange=()=>location.assign('/guide/'+LEVELS[Number(picker.value)].id+'.html');
+
+/* 브라우저 뒤로가기: 포탈로 나가지 않고 학기 선택으로 돌아오기 */
+window.addEventListener("popstate",function(e){
+  if(e.state && e.state.kkGame){
+    if(!$("game").classList.contains("on")){
+      var btn=Array.prototype.filter.call(document.querySelectorAll(".challenge"),function(b){
+        var lv=LEVELS[Number(b.dataset.term)];
+        return lv && lv.id===e.state.level && stages[Number(b.dataset.term)][Number(b.dataset.unit)].name===e.state.unit;
+      })[0];
+      if(btn){ kkFromHistory=true; btn.click(); }
+    }
+  }else if($("game").classList.contains("on")){
+    goHome(true);
+    if(lastChallenge){ lastChallenge.focus({preventScroll:true}); lastChallenge.scrollIntoView({block:"center",behavior:"instant"}); }
+  }
+});
