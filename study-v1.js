@@ -235,7 +235,7 @@ function startLevel(id,unit){
   Array.prototype.forEach.call(document.querySelectorAll(".timer-seg button"),function(b){
     b.classList.toggle("sel",parseInt(b.getAttribute("data-sec"),10)===state.timeLimit);
   });
-  state.score=0; state.streak=0; state.correct=0; state.total=0; state.bestStreak=0; state.lastText="";
+  state.score=0; state.streak=0; state.correct=0; state.total=0; state.bestStreak=0;
   state.bestKey="kk-best-math-"+id+"-"+(unit?unit.name:"");
   try{ state.bestScore=Number(localStorage.getItem(state.bestKey))||0; }catch(e){ state.bestScore=0; }
   $("home").style.display="none";
@@ -446,7 +446,7 @@ function updateStats(){
 }
 function nextProblem(){
   var p,tries=0;
-  do{ p=pick(state.level.gens)(); tries++; }while(p.text===state.lastText && tries<8);
+  do{ p=pick(state.level.gens)(); tries++; }while(p.text===state.lastText && tries<50);
   state.lastText=p.text;
   state.current=p;
   state.locked=false;
