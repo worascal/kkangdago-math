@@ -298,6 +298,7 @@ function renderBanner(){
   }else{
     line2="순위 불러오는 중…";
   }
+  if(kkNickname()&&line2) line2+=' · <button type="button" class="rank-btn" onclick="askNickname(true)">닉네임 바꾸기</button>';
   banner.innerHTML=line1+(line2?'<div class="rank-line">'+line2+"</div>":"");
 }
 function fetchRank(){
@@ -368,9 +369,23 @@ function askNickname(manual,context){
     if(!name){ err.textContent="이름을 입력해주세요."; return; }
     var low=name.toLowerCase();
     for(var i=0;i<KK_BAD.length;i++) if(low.indexOf(KK_BAD[i])>=0){ err.textContent="다른 이름으로 정해주세요."; return; }
-    try{ localStorage.setItem("kk-nickname",name); }catch(e){}
-    close();
-    if(state.bestScore>0) submitScore(); else renderBanner();
+    err.textContent="이름 확인 중…";
+    sbFetch("profiles?select=device_id&nickname=eq."+encodeURIComponent(name))
+      .then(function(r){ return r.ok?r.json():[]; })
+      .then(function(rows){
+        if(rows.length&&rows[0].device_id!==kkDeviceId()){ err.textContent="이미 쓰는 이름이에요. 다른 이름으로 정해주세요."; return null; }
+        return sbFetch("profiles?on_conflict=device_id",{method:"POST",
+          headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+          body:JSON.stringify({device_id:kkDeviceId(),nickname:name,updated_at:new Date().toISOString()})});
+      })
+      .then(function(r){
+        if(!r) return;
+        if(r.status===409){ err.textContent="이미 쓰는 이름이에요. 다른 이름으로 정해주세요."; return; }
+        try{ localStorage.setItem("kk-nickname",name); }catch(e){}
+        close();
+        if(state.bestScore>0) submitScore(); else renderBanner();
+      })
+      .catch(function(){ err.textContent="연결이 안 돼요. 잠시 뒤 다시 해주세요."; });
   };
   input.addEventListener("keydown",function(e){ if(e.key==="Enter") document.getElementById("nickOk").click(); });
 }
