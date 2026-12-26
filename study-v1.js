@@ -670,7 +670,7 @@ function onCorrect(){
   var praise=pick(["정답이에요!","맞혔어요!","완벽해요!","그렇죠!","멋져요!"]);
   $("fbMsg").textContent=praise+" +"+gained+"점 (기본 100 + 속도 보너스 "+speedBonus+(streakBonus?" + 연속 "+streakBonus:"")+")";
   $("fbMsg").className="msg good";
-  $("fbDetail").innerHTML=state.streak>=10?"10문제 연속 성공!":("연속 <b>"+state.streak+"문제</b>째 맞히는 중이에요."+extra);
+  $("fbDetail").innerHTML=state.streak>=10?"줴줴이야~ 10문제 연속 성공!":("연속 <b>"+state.streak+"문제</b>째 맞히는 중이에요."+extra);
   $("hintBtn").style.display="none"; $("hintText").textContent="";
   if(state.streak>=10){ setTimeout(celebrate,700); }
   else setTimeout(nextProblem,1100);
@@ -681,7 +681,7 @@ function onWrong(timeout){
   updateStats();
   soundBad();
   var card=$("qCard"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-  $("fbMsg").textContent=timeout?"시간이 다 됐어요":"아쉬워요";
+  $("fbMsg").textContent=(timeout?"시간이 다 됐어요":"아쉬워요")+" L을 가져가~~ 줴줴이야~";
   $("fbMsg").className="msg bad";
   $("fbDetail").innerHTML="정답은 <b>"+state.current.display+"</b>이에요. 이번 도전 <b>"+fmt(runScore)+"점</b>"+(isBest&&runScore>0?" 최고 기록이에요!":" (최고 "+fmt(state.bestScore)+"점)")+" 점수는 0점부터 다시 시작해요."+
     (state.current.hint?"<br />"+state.current.hint:"");
@@ -699,7 +699,7 @@ function onTimeout(){
 function celebrate(){
   soundWin();
   var isBest=recordBest(); updateStats();
-  $("celebText").innerHTML=state.level.id+" 단계에서 10문제를 연속으로 맞혔어요.<br />이번 도전 점수는 <b>"+fmt(state.score)+"점</b>"+(isBest?" 최고 기록이에요!":" (최고 "+fmt(state.bestScore)+"점)")+"예요.";
+  $("celebText").innerHTML='<span class="meme-big">줴줴이야~</span>'+state.level.id+" 단계에서 10문제를 연속으로 맞혔어요.<br />이번 도전 점수는 <b>"+fmt(state.score)+"점</b>"+(isBest?" 최고 기록이에요!":" (최고 "+fmt(state.bestScore)+"점)")+"예요.";
   $("overlay").classList.add("on");
   var colors=["#ff6b5e","#ffc93c","#2ec4a6","#3a86ff","#e5488c"];
   for(var i=0;i<60;i++){

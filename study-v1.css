@@ -488,3 +488,6 @@ thead tr:first-child th:first-child{background:var(--accent);color:#fff}
 @media(max-width:760px){.kk-logo .identity{font-size:22px}.kk-badge{display:none}}
 .q-text{letter-spacing:-.01em;word-spacing:-.05em;text-wrap:balance}
 .q-sub,.q-prompt,.choice,.type-target{letter-spacing:0;word-spacing:normal}
+
+/* 유행어 결과 멘트 (텍스트 전용) */
+.meme-big{display:block;font-family:"Jua",sans-serif;font-size:clamp(46px,13vw,68px);line-height:1.15;color:var(--accent,#144dda);margin:2px 0 10px;word-break:keep-all}
