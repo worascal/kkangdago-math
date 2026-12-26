@@ -428,3 +428,15 @@ td+td{border:0}
 #home[hidden]{display:none} body>footer{text-align:center;padding:24px;font-size:14px;color:var(--sub)} body>footer a{color:inherit}
 .best-banner{text-align:center;font-family:"Jua",sans-serif;font-size:clamp(24px,6vw,32px);line-height:1.25;color:var(--ink);background:var(--yellow);border-radius:18px;padding:10px 16px;margin:0 0 12px;box-shadow:var(--shadow)}
 .best-banner b{font-variant-numeric:tabular-nums}
+
+.best-banner .rank-line{font-size:clamp(15px,4vw,19px);margin-top:2px}
+.best-banner .rank-btn{font-family:inherit;font-size:inherit;background:transparent;border:0;border-bottom:2px dashed currentColor;color:inherit;cursor:pointer;padding:0}
+.nick-modal{position:fixed;inset:0;background:rgba(20,24,40,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:20px}
+.nick-card{background:#fff;border-radius:20px;padding:24px;max-width:360px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.nick-title{font-family:"Jua",sans-serif;font-size:26px;margin-bottom:6px}
+.nick-card p{margin:0 0 14px;color:#555;font-size:15px}
+.nick-card input{width:100%;box-sizing:border-box;font-size:20px;text-align:center;padding:12px;border:2px solid #ddd;border-radius:14px}
+.nick-err{color:#d33;font-size:14px;min-height:20px;margin-top:6px}
+.nick-btns{display:flex;gap:10px;margin-top:8px}
+.nick-btns button{flex:1;font-family:"Jua",sans-serif;font-size:17px;padding:12px;border:0;border-radius:14px;background:#eee;cursor:pointer}
+.nick-btns .nick-ok{background:var(--yellow,#ffd94d)}

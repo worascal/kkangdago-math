@@ -199,7 +199,7 @@ LEVELS[9].gens[5]=function(){
 var state={
   level:null, score:0, streak:0, correct:0, total:0,
   timeLimit:60, deadline:0, timerId:null, locked:false,
-  current:null, lastText:"", sound:true, bestStreak:0, bestScore:0, bestKey:""
+  current:null, lastText:"", sound:true, bestStreak:0, bestScore:0, bestKey:"", rank:null, rankKey:""
 };
 var $=function(id){ return document.getElementById(id); };
 
@@ -240,7 +240,9 @@ function startLevel(id,unit){
   document.documentElement.style.setProperty("--c",state.level.color);
   $("qLabel").style.background=state.level.color;
   window.scrollTo(0,0);
+  state.rank=null; state.rankKey="";
   updateStats();
+  syncRank();
   nextProblem();
 }
 
@@ -248,10 +250,131 @@ function recordBest(){
   if(state.score>state.bestScore){
     state.bestScore=state.score;
     try{ localStorage.setItem(state.bestKey,String(state.bestScore)); }catch(e){}
+    maybeSubmitScore();
     return true;
   }
   return false;
 }
+
+/* ================= ranking (Supabase, nickname + device id, no login) ================= */
+var SB_URL="https://ustqxqhdnwtqioljobyd.supabase.co";
+var SB_KEY="sb_publishable_fVwg5dmS-RJJRJQopPrhaw_3BfN6hRn";
+var KK_SUBJECT="math";
+function kkDeviceId(){
+  try{
+    var id=localStorage.getItem("kk-device-id");
+    if(!id){ id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"d"+Date.now()+Math.random().toString(36).slice(2,12);
+      localStorage.setItem("kk-device-id",id); }
+    return id;
+  }catch(e){ return "anon-device"; }
+}
+function kkNickname(){ try{ return localStorage.getItem("kk-nickname")||""; }catch(e){ return ""; } }
+function kkEsc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function kkRankKey(){ return state.level?KK_SUBJECT+"|"+state.level.id+"|"+state.level.topics:""; }
+function sbFetch(path,opts){
+  opts=opts||{};
+  opts.headers=Object.assign({apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},opts.headers||{});
+  return fetch(SB_URL+"/rest/v1/"+path,opts);
+}
+function sbCount(filter){
+  return sbFetch("scores?select=id&"+filter,{headers:{Prefer:"count=exact",Range:"0-0"}})
+    .then(function(r){ var cr=r.headers.get("content-range")||""; var n=Number(cr.split("/")[1]); return isNaN(n)?null:n; });
+}
+function renderBanner(){
+  var banner=$("bestBanner"); if(!banner) return;
+  var best=Math.max(state.bestScore,state.score);
+  var line1="🏆 내 최고점수 <b>"+fmt(best)+"점</b>";
+  var line2="";
+  if(state.rank && state.rankKey===kkRankKey()){
+    line1+=" · <b>"+state.rank.rank+"위</b>";
+    if(state.rank.nextScore!=null)
+      line2="⬆️ "+(state.rank.rank-1)+"위 "+kkEsc(state.rank.nextName)+"("+fmt(state.rank.nextScore)+"점)까지 <b>"+fmt(state.rank.nextScore-state.bestScore+1)+"점</b> 남았어요";
+    else if(state.rank.total>1) line2="👑 현재 1등이에요. 기록을 지켜보세요!";
+    else line2="👑 이 단원 첫 기록이에요!";
+  }else if(!kkNickname()){
+    line2='<button type="button" class="rank-btn" onclick="askNickname(true)">닉네임 정하고 내 순위 보기</button>';
+  }else if(state.bestScore<=0){
+    line2="기록을 세우면 순위가 떠요";
+  }else{
+    line2="순위 불러오는 중…";
+  }
+  banner.innerHTML=line1+(line2?'<div class="rank-line">'+line2+"</div>":"");
+}
+function fetchRank(){
+  if(!state.level||state.bestScore<=0||!kkNickname()){ renderBanner(); return Promise.resolve(); }
+  var key=kkRankKey();
+  var base="subject=eq."+KK_SUBJECT+"&level=eq."+encodeURIComponent(state.level.id)+"&unit=eq."+encodeURIComponent(state.level.topics);
+  return Promise.all([
+    sbCount(base+"&score=gt."+state.bestScore),
+    sbCount(base),
+    sbFetch("scores?select=nickname,score&"+base+"&score=gt."+state.bestScore+"&order=score.asc&limit=1")
+      .then(function(r){ return r.ok?r.json():[]; })
+  ]).then(function(res){
+    if(kkRankKey()!==key) return;
+    var greater=res[0], total=res[1], next=(res[2]&&res[2][0])||null;
+    if(greater==null) return;
+    state.rank={rank:greater+1,total:total||0,nextName:next?next.nickname:"",nextScore:next?next.score:null};
+    state.rankKey=key;
+    renderBanner();
+  }).catch(function(){});
+}
+function submitScore(){
+  if(!state.level||state.bestScore<=0||!kkNickname()) return Promise.resolve();
+  var row={device_id:kkDeviceId(),nickname:kkNickname(),subject:KK_SUBJECT,
+    level:state.level.id,unit:state.level.topics,score:state.bestScore,
+    streak:Math.min(state.bestStreak||0,10),updated_at:new Date().toISOString()};
+  return sbFetch("scores?on_conflict=device_id,subject,level,unit",{
+    method:"POST",
+    headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+    body:JSON.stringify(row)
+  }).then(function(){ return fetchRank(); }).catch(function(){});
+}
+function syncRank(){
+  if(!state.level) return;
+  if(kkNickname()&&state.bestScore>0) submitScore();
+  else fetchRank();
+}
+function maybeSubmitScore(){
+  if(!state.level||state.bestScore<=0) return;
+  if(kkNickname()){ submitScore(); return; }
+  var asked=false;
+  try{ asked=sessionStorage.getItem("kk-nick-asked-record")==="1"; }catch(e){}
+  if(!asked && $("game").classList.contains("on")) askNickname(false,"record");
+  renderBanner();
+}
+var KK_BAD=["시발","씨발","병신","개새","좆","존나","fuck","shit","bitch"];
+function askNickname(manual,context){
+  if(document.getElementById("nickModal")) return;
+  var wrap=document.createElement("div");
+  wrap.id="nickModal"; wrap.className="nick-modal";
+  wrap.innerHTML='<div class="nick-card"><div class="nick-title">닉네임을 정해주세요</div>'+
+    '<p>순위에 이 이름이 떠요. 로그인 없이 한 번만 정하면 돼요.</p>'+
+    '<input id="nickInput" maxlength="12" placeholder="예: 태웅이" autocomplete="off" />'+
+    '<div class="nick-err" id="nickErr"></div>'+
+    '<div class="nick-btns"><button type="button" id="nickLater">나중에</button>'+
+    '<button type="button" id="nickOk" class="nick-ok">이 이름으로 할래요</button></div></div>';
+  document.body.appendChild(wrap);
+  var input=document.getElementById("nickInput");
+  input.value=kkNickname();
+  setTimeout(function(){ input.focus(); },50);
+  function close(){ wrap.remove(); }
+  document.getElementById("nickLater").onclick=function(){
+    try{ sessionStorage.setItem("kk-nick-asked-"+(context||"manual"),"1"); }catch(e){}
+    close(); renderBanner();
+  };
+  document.getElementById("nickOk").onclick=function(){
+    var name=input.value.trim().replace(/\s+/g," ");
+    var err=document.getElementById("nickErr");
+    if(!name){ err.textContent="이름을 입력해주세요."; return; }
+    var low=name.toLowerCase();
+    for(var i=0;i<KK_BAD.length;i++) if(low.indexOf(KK_BAD[i])>=0){ err.textContent="다른 이름으로 정해주세요."; return; }
+    try{ localStorage.setItem("kk-nickname",name); }catch(e){}
+    close();
+    if(state.bestScore>0) submitScore(); else renderBanner();
+  };
+  input.addEventListener("keydown",function(e){ if(e.key==="Enter") document.getElementById("nickOk").click(); });
+}
+
 function goHome(fromHistory){
   if(!fromHistory && history.state && history.state.kkGame){ history.back(); return; }
   recordBest();
@@ -263,8 +386,7 @@ function goHome(fromHistory){
 }
 function updateStats(){
   $("scoreV").textContent=fmt(state.score);
-  var banner=$("bestBanner");
-  if(banner) banner.innerHTML="🏆 최고점수 <b>"+fmt(Math.max(state.bestScore,state.score))+"점</b>";
+  renderBanner();
   $("streakV").textContent=state.streak;
   $("correctV").textContent=state.correct;
   var dots="";
@@ -597,3 +719,11 @@ window.addEventListener("popstate",function(e){
     if(lastChallenge){ lastChallenge.focus({preventScroll:true}); lastChallenge.scrollIntoView({block:"center",behavior:"instant"}); }
   }
 });
+
+/* 처음 들어오면 닉네임 받기 (나중에 선택 가능, 기록 세울 때 다시 물어봄) */
+(function(){
+  if(kkNickname()) return;
+  var asked=false;
+  try{ asked=sessionStorage.getItem("kk-nick-asked-home")==="1"; }catch(e){}
+  if(!asked) setTimeout(function(){ if(!$("game").classList.contains("on")) askNickname(false,"home"); },600);
+})();
