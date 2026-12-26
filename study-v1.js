@@ -272,6 +272,12 @@ function kkDeviceId(){
     return id;
   }catch(e){ return "anon-device"; }
 }
+function kkGrade(){
+  try{ var g=parseInt(localStorage.getItem("kk-grade"),10); return (g>=1&&g<=7)?g:0; }catch(e){ return 0; }
+}
+function kkPractice(){
+  return !!(state.level && kkGrade() && kkGrade()>state.level.grade);
+}
 function kkNickname(){ try{ return localStorage.getItem("kk-nickname")||""; }catch(e){ return ""; } }
 function kkEsc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function kkRankKey(){ return state.level?KK_SUBJECT+"|"+state.level.id+"|"+state.level.topics:""; }
@@ -289,7 +295,9 @@ function renderBanner(){
   var best=Math.max(state.bestScore,state.score);
   var line1="🏆 내 최고점수 <b>"+fmt(best)+"점</b>";
   var line2="";
-  if(state.rank && state.rankKey===kkRankKey()){
+  if(kkPractice()){
+    line2="연습 모드예요. 순위는 자기 학년 이상 단원에서만 올라가요";
+  }else if(state.rank && state.rankKey===kkRankKey()){
     line1+=" · <b>"+state.rank.rank+"위</b> / 전체 "+fmt(Math.max(state.rank.total,state.rank.rank))+"명";
     if(state.rank.nextScore!=null)
       line2="⬆️ "+(state.rank.rank-1)+"위 "+kkEsc(state.rank.nextName)+"("+fmt(state.rank.nextScore)+"점)까지 <b>"+fmt(state.rank.nextScore-state.bestScore+1)+"점</b> 남았어요";
@@ -308,7 +316,7 @@ function renderBanner(){
 function fetchRank(){
   if(!state.level||state.bestScore<=0||!kkNickname()){ renderBanner(); return Promise.resolve(); }
   var key=kkRankKey();
-  var base="subject=eq."+KK_SUBJECT+"&level=eq."+encodeURIComponent(state.level.id)+"&unit=eq."+encodeURIComponent(state.level.topics);
+  var base="subject=eq."+KK_SUBJECT+"&level=eq."+encodeURIComponent(state.level.id)+"&unit=eq."+encodeURIComponent(state.level.topics)+"&player_grade=lte."+state.level.grade;
   return Promise.all([
     sbCount(base+"&score=gt."+state.bestScore),
     sbCount(base),
@@ -324,10 +332,10 @@ function fetchRank(){
   }).catch(function(){});
 }
 function submitScore(){
-  if(!state.level||state.bestScore<=0||!kkNickname()) return Promise.resolve();
+  if(!state.level||state.bestScore<=0||!kkNickname()||!kkGrade()||kkPractice()){ renderBanner(); return Promise.resolve(); }
   var row={device_id:kkDeviceId(),nickname:kkNickname(),subject:KK_SUBJECT,
     level:state.level.id,unit:state.level.topics,score:state.bestScore,
-    streak:Math.min(state.bestStreak||0,10),updated_at:new Date().toISOString()};
+    streak:Math.min(state.bestStreak||0,10),player_grade:kkGrade(),updated_at:new Date().toISOString()};
   return sbFetch("scores?on_conflict=device_id,subject,level,unit",{
     method:"POST",
     headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
@@ -355,12 +363,20 @@ function askNickname(manual,context){
   wrap.innerHTML='<div class="nick-card"><div class="nick-title">닉네임을 정해주세요</div>'+
     '<p>순위에 이 이름이 떠요. 로그인 없이 한 번만 정하면 돼요.</p>'+
     '<input id="nickInput" maxlength="12" autocomplete="off" />'+
+    '<div class="nick-grade-label">내 학년</div><div class="nick-grades" id="nickGrades">'+
+    [1,2,3,4,5,6].map(function(g){return '<button type="button" data-grade="'+g+'">'+g+'학년</button>';}).join("")+
+    '<button type="button" data-grade="7">성인</button></div>'+
     '<div class="nick-err" id="nickErr"></div>'+
     '<div class="nick-btns"><button type="button" id="nickLater">나중에</button>'+
     '<button type="button" id="nickOk" class="nick-ok">시작하기</button></div></div>';
   document.body.appendChild(wrap);
   var input=document.getElementById("nickInput");
   input.value=kkNickname();
+  var selGrade=kkGrade();
+  var gradeBtns=wrap.querySelectorAll("#nickGrades button");
+  function paintGrades(){ gradeBtns.forEach(function(b){ b.classList.toggle("sel",parseInt(b.getAttribute("data-grade"),10)===selGrade); }); }
+  gradeBtns.forEach(function(b){ b.onclick=function(){ selGrade=parseInt(b.getAttribute("data-grade"),10); paintGrades(); }; });
+  paintGrades();
   setTimeout(function(){ input.focus(); },50);
   function close(){ wrap.remove(); }
   document.getElementById("nickLater").onclick=function(){
@@ -371,6 +387,7 @@ function askNickname(manual,context){
     var name=input.value.trim().replace(/\s+/g," ");
     var err=document.getElementById("nickErr");
     if(!name){ err.textContent="이름을 입력해주세요."; return; }
+    if(!selGrade){ err.textContent="학년을 골라주세요."; return; }
     var low=name.toLowerCase();
     for(var i=0;i<KK_BAD.length;i++) if(low.indexOf(KK_BAD[i])>=0){ err.textContent="다른 이름으로 정해주세요."; return; }
     err.textContent="이름 확인 중…";
@@ -380,12 +397,12 @@ function askNickname(manual,context){
         if(rows.length&&rows[0].device_id!==kkDeviceId()){ err.textContent="이미 쓰는 이름이에요. 다른 이름으로 정해주세요."; return null; }
         return sbFetch("profiles?on_conflict=device_id",{method:"POST",
           headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
-          body:JSON.stringify({device_id:kkDeviceId(),nickname:name,updated_at:new Date().toISOString()})});
+          body:JSON.stringify({device_id:kkDeviceId(),nickname:name,grade:selGrade,updated_at:new Date().toISOString()})});
       })
       .then(function(r){
         if(!r) return;
         if(r.status===409){ err.textContent="이미 쓰는 이름이에요. 다른 이름으로 정해주세요."; return; }
-        try{ localStorage.setItem("kk-nickname",name); }catch(e){}
+        try{ localStorage.setItem("kk-nickname",name); localStorage.setItem("kk-grade",String(selGrade)); }catch(e){}
         close();
         if(state.bestScore>0) submitScore(); else renderBanner();
       })
@@ -534,7 +551,9 @@ function onCorrect(){
   var extra="";
   if(state.streak%3===0 && state.streak<10){ gained+=50; extra=" 3연속 홈런 보너스 +50점!"; }
   var mult=(state.current&&state.current.mult)||1;
-  if(mult!==1){ gained=Math.round(gained*mult); extra+=" 심화 문제 "+mult+"배 점수!"; }
+  var challenge=!!(kkGrade()&&state.level&&kkGrade()<state.level.grade);
+  if(challenge) mult=mult*1.2;
+  if(mult!==1){ gained=Math.round(gained*mult); extra+=" "+(challenge?"위 학년 도전 보너스":"심화 문제")+" "+(Math.round(mult*100)/100)+"배 점수!"; }
   state.score+=gained;
   updateStats();
   soundGood();
@@ -847,7 +866,7 @@ window.addEventListener("popstate",function(e){
 
 /* 처음 들어오면 닉네임 받기 (나중에 선택 가능, 기록 세울 때 다시 물어봄) */
 (function(){
-  if(kkNickname()) return;
+  if(kkNickname()&&kkGrade()) return;
   var asked=false;
   try{ asked=sessionStorage.getItem("kk-nick-asked-home")==="1"; }catch(e){}
   if(!asked) setTimeout(function(){ if(!$("game").classList.contains("on")) askNickname(false,"home"); },600);
