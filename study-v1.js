@@ -244,7 +244,7 @@ function startLevel(id,unit){
   document.documentElement.style.setProperty("--c",state.level.color);
   $("qLabel").style.background=state.level.color;
   window.scrollTo(0,0);
-  state.rank=null; state.rankKey="";
+  state.rank=null; state.rankKey=""; kkTop=null; kkTopKey="";
   updateStats();
   syncRank();
   nextProblem();
@@ -305,6 +305,98 @@ function sbCount(filter){
   return sbFetch("scores?select=id&"+filter,{headers:{Prefer:"count=exact",Range:"0-0"}})
     .then(function(r){ var cr=r.headers.get("content-range")||""; var n=Number(cr.split("/")[1]); return isNaN(n)?null:n; });
 }
+
+/* ---- 닉네임 표시 + 이 단원 1위 + 단원 목록 점수 (2026-12-26) ---- */
+var kkTop=null, kkTopKey="", kkUnitTops={};
+function kkUnitName(){ return (typeof kkUnit==="function")?kkUnit():(state.level?state.level.topics:""); }
+function kkGradeFilterFor(lv){ var g=lv?(lv.grade||parseInt(lv.id,10)):0; return g?"&player_grade=eq."+g:""; }
+function kkTopLine(){
+  if(!state.level) return "";
+  if(kkTopKey!==kkRankKey()||kkTop===null)
+    return '<div class="rank-line rank-top">👑 이 단원 1위 불러오는 중…</div>';
+  if(kkTop.error) return "";
+  if(kkTop.empty) return '<div class="rank-line rank-top">👑 이 단원 1위 기록 없음</div>';
+  return '<div class="rank-line rank-top">👑 이 단원 1위 <b>'+fmt(kkTop.score)+'점</b> ('+kkEsc(kkTop.nickname)+')</div>';
+}
+function fetchTop(){
+  if(!state.level) return Promise.resolve();
+  var key=kkRankKey();
+  var base="subject=eq."+KK_SUBJECT+"&level=eq."+encodeURIComponent(state.level.id)
+    +"&unit=eq."+encodeURIComponent(kkUnitName())+kkGradeFilterFor(state.level);
+  return sbFetch("scores?select=nickname,score&"+base+"&order=score.desc&limit=1")
+    .then(function(r){ return r.ok?r.json():Promise.reject(new Error("top")); })
+    .then(function(rows){
+      if(kkRankKey()!==key) return;
+      kkTop=(rows&&rows[0])?{nickname:rows[0].nickname,score:rows[0].score}:{empty:true};
+      kkTopKey=key; renderBanner();
+    })
+    .catch(function(){ if(kkRankKey()===key){ kkTop={error:true}; kkTopKey=key; renderBanner(); } });
+}
+function kkMyBestFor(levelId,unitName){
+  var k=(KK_SUBJECT==="math"?"kk-best-math-":"kk-best-"+KK_SUBJECT+"-")+levelId+"-"+unitName;
+  try{ return Number(localStorage.getItem(k))||0; }catch(e){ return 0; }
+}
+function kkPaintUnitRanks(){
+  var btns=document.querySelectorAll(".challenge");
+  Array.prototype.forEach.call(btns,function(btn){
+    try{
+      var lv=null, unitName="";
+      if(btn.getAttribute("data-term")!==null && typeof stages!=="undefined"){
+        var ti=Number(btn.getAttribute("data-term"));
+        lv=LEVELS[ti]; unitName=stages[ti][Number(btn.getAttribute("data-unit"))].name;
+      }else if(btn.getAttribute("data-level")){
+        var lid=btn.getAttribute("data-level");
+        lv=LEVELS.filter(function(l){ return l.id===lid; })[0];
+        unitName=btn.getAttribute("data-unit")||"";
+      }
+      if(!lv||!unitName) return;
+      var row=btn.closest?btn.closest(".unit"):null;
+      var span=row?row.querySelector("span"):null;
+      if(!span) return;
+      var mine=kkMyBestFor(lv.id,unitName);
+      var top=kkUnitTops[lv.id+"|"+unitName];
+      var parts=[];
+      if(mine>0) parts.push("내 최고 "+fmt(mine)+"점");
+      if(top) parts.push("1위 "+fmt(top.score)+"점 ("+top.nickname+")");
+      var em=span.querySelector(".unit-rank");
+      if(!parts.length){ if(em) em.remove(); return; }
+      if(!em){ em=document.createElement("em"); em.className="unit-rank"; span.appendChild(em); }
+      em.textContent=parts.join(" · ");
+    }catch(e){}
+  });
+}
+function kkLoadUnitTops(){
+  if(typeof LEVELS==="undefined") return;
+  LEVELS.forEach(function(lv){
+    var base="subject=eq."+KK_SUBJECT+"&level=eq."+encodeURIComponent(lv.id)+kkGradeFilterFor(lv);
+    sbFetch("scores?select=unit,nickname,score&"+base+"&order=score.desc&limit=100")
+      .then(function(r){ return r.ok?r.json():[]; })
+      .then(function(rows){
+        (rows||[]).forEach(function(r){
+          var k=lv.id+"|"+r.unit;
+          if(!kkUnitTops[k]) kkUnitTops[k]={nickname:r.nickname,score:r.score};
+        });
+        kkPaintUnitRanks();
+      }).catch(function(){});
+  });
+}
+(function(){
+  var st=document.createElement("style");
+  st.textContent=".best-banner{overflow-wrap:break-word;word-break:keep-all}"
+    +".best-banner .rank-nick{font-size:clamp(15px,4.2vw,18px);line-height:1.3;margin-bottom:1px;overflow-wrap:anywhere}"
+    +".best-banner .rank-top{opacity:.92}"
+    +".best-banner .rank-btn{white-space:nowrap}"
+    +".unit span{flex-wrap:wrap}"
+    +".unit .unit-rank{flex-basis:100%;font-style:normal;font-size:12px;font-weight:600;color:#667998;line-height:1.35;overflow-wrap:anywhere}";
+  document.head.appendChild(st);
+  setTimeout(function(){ kkPaintUnitRanks(); kkLoadUnitTops(); },0);
+  ["backBtn","changeBtn"].forEach(function(bid){
+    var b=document.getElementById(bid);
+    if(b) b.addEventListener("click",function(){ setTimeout(kkPaintUnitRanks,80); });
+  });
+  window.addEventListener("popstate",function(){ setTimeout(kkPaintUnitRanks,80); });
+})();
+
 function renderBanner(){
   var banner=$("bestBanner"); if(!banner) return;
   var best=Math.max(state.bestScore,state.score);
@@ -325,8 +417,12 @@ function renderBanner(){
   }else{
     line2="순위 불러오는 중…";
   }
-  if(kkNickname()&&line2) line2+=' · <button type="button" class="rank-btn" onclick="askNickname(true)">닉네임 바꾸기</button>';
-  banner.innerHTML=line1+(line2?'<div class="rank-line">'+line2+"</div>":"");
+  if(kkNickname()){
+    var nickBtn='<button type="button" class="rank-btn" onclick="askNickname(true)">닉네임 바꾸기</button>';
+    line2=line2?line2+" · "+nickBtn:nickBtn;
+  }
+  var nickLine=kkNickname()?'<div class="rank-nick">내 닉네임: <b>'+kkEsc(kkNickname())+"</b> 님</div>":"";
+  banner.innerHTML=nickLine+line1+kkTopLine()+(line2?'<div class="rank-line">'+line2+"</div>":"");
 }
 function fetchRank(){
   if(!state.level||state.bestScore<=0||!kkNickname()){ renderBanner(); return Promise.resolve(); }
@@ -355,10 +451,11 @@ function submitScore(){
     method:"POST",
     headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
     body:JSON.stringify(row)
-  }).then(function(){ return fetchRank(); }).catch(function(){});
+  }).then(function(){ fetchTop(); return fetchRank(); }).catch(function(){});
 }
 function syncRank(){
   if(!state.level) return;
+  fetchTop();
   if(kkNickname()&&state.bestScore>0) submitScore();
   else fetchRank();
 }
