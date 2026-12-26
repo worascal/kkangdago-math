@@ -231,6 +231,10 @@ function startLevel(id,unit){
   if(!kkFromHistory) history.pushState({kkGame:true,level:id,unit:unit?unit.name:""},"","#"+id);
   kkFromHistory=false;
   state.level={...LEVELS.find(l=>l.id===id),topics:unit.name,gens:unit.gens};
+  state.timeLimit=state.level.grade<=2?30:60;
+  Array.prototype.forEach.call(document.querySelectorAll(".timer-seg button"),function(b){
+    b.classList.toggle("sel",parseInt(b.getAttribute("data-sec"),10)===state.timeLimit);
+  });
   state.score=0; state.streak=0; state.correct=0; state.total=0; state.bestStreak=0; state.lastText="";
   state.bestKey="kk-best-math-"+id+"-"+(unit?unit.name:"");
   try{ state.bestScore=Number(localStorage.getItem(state.bestKey))||0; }catch(e){ state.bestScore=0; }
