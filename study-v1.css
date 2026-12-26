@@ -486,3 +486,5 @@ thead tr:first-child th:first-child{background:var(--accent);color:#fff}
 .kk-badge{background:#ffda4b;color:#091d51;border-radius:40px;padding:6px 14px;font-family:Jua,'Pretendard Variable',sans-serif;font-size:17px;white-space:nowrap}
 @media(prefers-color-scheme:dark){.kk-logo .identity>svg{color:#80adff}}
 @media(max-width:760px){.kk-logo .identity{font-size:22px}.kk-badge{display:none}}
+.q-text{letter-spacing:-.01em;word-spacing:-.05em;text-wrap:balance}
+.q-sub,.q-prompt,.choice,.type-target{letter-spacing:0;word-spacing:normal}
