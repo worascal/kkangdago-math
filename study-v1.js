@@ -452,6 +452,7 @@ function nextProblem(){
   state.locked=false;
   $("qLabel").textContent=p.label;
   $("qText").textContent=p.text;
+  $("qText").className="q-text"+(p.text.length>95?" xxlong":p.text.length>55?" xlong":p.text.length>26?" long":"");
   $("qSub").textContent=p.sub||"";
   $("fbMsg").textContent=""; $("fbMsg").className="msg";
   $("fbDetail").innerHTML=""; $("fbAction").innerHTML="";
