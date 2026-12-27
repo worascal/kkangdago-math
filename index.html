@@ -153,6 +153,144 @@
 
 
 <footer><a href="/">깡다고 수학</a> · <a href="https://www.kkangdago.com/">전체 과목</a> · <a href="/privacy.html">개인정보처리방침</a></footer>
-<script src="/study-v1.js?v=topgrade-20261227a"></script>
+<script src="/study-v1.js?v=coin-20261227a"></script>
+<!-- 깡코인 적립 (2026-12-27) -->
+<style>
+.kk-coin-chip{display:inline-flex;align-items:center;gap:4px;background:#fff3cf;color:#8a5a00;border-radius:40px;padding:3px 12px;font-size:14px;font-weight:800}
+.kk-coin-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);background:#8a5a00;color:#fff;border-radius:40px;padding:9px 20px;font-weight:900;font-size:17px;z-index:90;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 8px 20px #0004}
+.kk-coin-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.coin-card{background:linear-gradient(140deg,#fff8e1,#ffedb3);border-radius:26px;padding:16px 20px 14px;margin:0 0 22px;box-shadow:0 4px 9px #37220312;color:#5c3d00}
+.coin-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.coin-top h3{margin:0;font-family:Jua,'Pretendard Variable',sans-serif;font-size:24px}
+.coin-bal{font-family:Jua,'Pretendard Variable',sans-serif;font-size:30px;color:#8a5a00}
+.coin-today{background:#fff;color:#8a5a00;border-radius:40px;padding:4px 13px;font-size:14px;font-weight:800}
+.coin-set{margin-left:auto;background:none;border:2px solid #e3b93c;color:#8a5a00;border-radius:40px;padding:6px 14px;font-weight:800;font-size:14px;cursor:pointer}
+.coin-bar{height:14px;background:#fff;border-radius:20px;margin:12px 0 6px;overflow:hidden}
+.coin-bar i{display:block;height:100%;background:linear-gradient(90deg,#f5b301,#ffd244);border-radius:20px;transition:width .4s}
+.coin-goal{font-size:14px;font-weight:800;color:#7a5a10}
+.coin-note{margin-top:8px;font-size:13px;color:#93702a;font-weight:600}
+.coin-modal{position:fixed;inset:0;background:#07164199;z-index:95;display:flex;align-items:center;justify-content:center;padding:16px}
+.coin-box{background:#fff;color:#071641;border-radius:24px;width:min(420px,100%);padding:22px 20px;box-shadow:0 18px 50px #0006}
+.coin-box h3{margin:0 0 6px;font-family:Jua,'Pretendard Variable',sans-serif;font-size:26px}
+.coin-box label{display:block;font-weight:800;font-size:14px;margin-top:14px;color:#49586a}
+.coin-box input{width:100%;box-sizing:border-box;padding:12px 14px;border:2px solid #d8dee9;border-radius:14px;font:700 18px 'Pretendard Variable',sans-serif;margin-top:6px}
+.coin-box .coin-save{width:100%;margin-top:18px;background:#f5b301;color:#5c3d00;border:0;border-radius:50px;padding:14px;font:900 18px Jua,'Pretendard Variable',sans-serif;cursor:pointer}
+.coin-box .coin-exchange{width:100%;margin-top:10px;background:#1249dc;color:#fff;border:0;border-radius:50px;padding:14px;font:900 18px Jua,'Pretendard Variable',sans-serif;cursor:pointer}
+.coin-box .coin-cancel{width:100%;margin-top:6px;background:none;border:0;padding:10px;font-weight:800;color:#6b7889;cursor:pointer;font-size:15px}
+@media(prefers-color-scheme:dark){.coin-card{background:linear-gradient(140deg,#3a2f10,#4a3a12);color:#ffe9a8}.coin-bal{color:#ffd244}.coin-goal{color:#f0d48a}.coin-note{color:#c9ab5e}.coin-box{background:#1b2748;color:#fff9e7}.coin-box input{background:#243258;color:#fff9e7;border-color:#3a4a7d}}
+</style>
+<script>
+(function(){
+"use strict";
+if(window.__kkCoin)return;window.__kkCoin=1;
+var SB_URL="https://ustqxqhdnwtqioljobyd.supabase.co";
+var SB_KEY="sb_publishable_fVwg5dmS-RJJRJQopPrhaw_3BfN6hRn";
+var DAY_CAP=200,WEEK_GOAL=500;
+function pad(n){return (n<10?"0":"")+n;}
+function dateStr(d){return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate());}
+var TODAY=dateStr(new Date(Date.now()+9*3600*1000));
+function cookieGet(name){var m=document.cookie.match(new RegExp("(?:^|; )"+name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"=([^;]*)"));return m?decodeURIComponent(m[1]):"";}
+function cookieSet(name,value){try{document.cookie=name+"="+encodeURIComponent(value)+"; Domain=.kkangdago.com; Path=/; Max-Age=31536000; SameSite=Lax";}catch(e){}}
+function storeGet(key){var v=cookieGet(key);if(v)return v;try{v=localStorage.getItem(key)||"";}catch(e){v="";}if(v)cookieSet(key,v);return v;}
+function storeSet(key,value){cookieSet(key,value);try{localStorage.setItem(key,value);}catch(e){}}
+function fmt(n){return Number(n||0).toLocaleString("ko-KR");}
+function bal(){return parseInt(storeGet("kk-coin-bal"),10)||0;}
+function hist(){try{return JSON.parse(storeGet("kk-coin-hist")||"{}");}catch(e){return {};}}
+function saveHist(h){var keys=Object.keys(h).sort();while(keys.length>21){delete h[keys.shift()];}storeSet("kk-coin-hist",JSON.stringify(h));}
+function todayEarned(){return hist()[TODAY]||0;}
+function weekEarned(){var h=hist(),p=TODAY.split("-"),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2])),dow=(d.getUTCDay()+6)%7,sum=0;
+  for(var i=0;i<=dow;i++){var t=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]-i));sum+=h[dateStr(t)]||0;}return sum;}
+function goal(){var g=(storeGet("kk-coin-goal")||"1000:1000").split(":");return {coins:parseInt(g[0],10)||1000,won:parseInt(g[1],10)||1000};}
+function nickname(){return storeGet("kk-nickname");}
+function grade(){var g=parseInt(storeGet("kk-grade"),10);return (g>=1&&g<=7)?g:7;}
+function deviceId(){var id=storeGet("kk-device-id");if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"d"+Date.now()+Math.random().toString(36).slice(2,12);storeSet("kk-device-id",id);}return id;}
+var toastEl=null,toastTimer=null;
+function toast(msg){if(!toastEl){toastEl=document.createElement("div");toastEl.className="kk-coin-toast";document.body.appendChild(toastEl);}
+  toastEl.textContent=msg;toastEl.classList.add("show");clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){toastEl.classList.remove("show");},1600);}
+function render(){
+  document.querySelectorAll(".kk-coin-bal").forEach(function(el){el.textContent=fmt(bal());});
+  var card=document.getElementById("coinCard");if(!card)return;
+  var g=goal(),b=bal(),pct=Math.min(100,Math.round(b/g.coins*100));
+  card.querySelector(".coin-bal").textContent="🪙 "+fmt(b)+"개";
+  card.querySelector(".coin-today").textContent="오늘 +"+fmt(todayEarned())+"개";
+  card.querySelector(".coin-bar i").style.width=pct+"%";
+  var left=Math.max(0,g.coins-b),week=weekEarned();
+  card.querySelector(".coin-goal").innerHTML=(left>0
+    ?"목표 <b>"+fmt(g.coins)+"개</b>까지 <b>"+fmt(left)+"개</b> 남았어요 ("+pct+"%) · 다 모으면 용돈 "+fmt(g.won)+"원!"
+    :"🎉 목표 <b>"+fmt(g.coins)+"개</b> 달성! 부모님께 용돈 "+fmt(g.won)+"원 받으러 가요!")
+    +"<br>이번 주 "+fmt(week)+"개 모았어요"+(week>=WEEK_GOAL?" · 🏅 주간 목표 달성!":" (주간 목표 "+fmt(WEEK_GOAL)+"개)");
+}
+var syncTimer=null;
+function sync(){
+  if(!nickname())return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(function(){
+    var rows=[
+      {device_id:deviceId(),nickname:nickname(),subject:"daily",level:"coin",unit:"잔액",score:Math.min(bal(),25000),streak:0,player_grade:grade(),updated_at:new Date().toISOString()},
+      {device_id:deviceId(),nickname:nickname(),subject:"daily",level:TODAY,unit:"코인",score:Math.min(todayEarned(),25000),streak:0,player_grade:grade(),updated_at:new Date().toISOString()}
+    ];
+    fetch(SB_URL+"/rest/v1/scores?on_conflict=device_id,subject,level,unit",{method:"POST",
+      headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify(rows)}).catch(function(){});
+  },800);
+}
+function earn(n){
+  n=Math.floor(n);if(n<=0)return 0;
+  var room=DAY_CAP-todayEarned();if(room<=0)return 0;
+  n=Math.min(n,room);
+  var h=hist();h[TODAY]=(h[TODAY]||0)+n;saveHist(h);
+  storeSet("kk-coin-bal",String(bal()+n));
+  render();sync();toast("🪙 +"+n+" 깡코인!");
+  return n;
+}
+window.kkCoinEarn=earn;
+window.kkCoinBal=bal;
+window.kkCoinChipHTML=function(){return '<span class="kk-coin-chip">🪙 깡코인 <b class="kk-coin-bal">'+fmt(bal())+'</b>개</span>';};
+/* 오늘의 도전 완료 보너스: 정답 수 + 완료 20, 하루 1회 */
+window.kkCoinDailyBonus=function(correct){
+  if(storeGet("kk-coin-daily")===TODAY)return 0;
+  storeSet("kk-coin-daily",TODAY);
+  return earn((correct||0)+20);
+};
+function openSettings(){
+  var g=goal();
+  var m=document.createElement("div");m.className="coin-modal";
+  m.innerHTML='<div class="coin-box"><h3>🪙 깡코인 부모 설정</h3>'
+    +'<p style="margin:0;color:#6b7889;font-weight:600;font-size:14px">목표를 정해두면 아이가 진행바를 보면서 모아요. 실제 용돈은 부모님과 약속해서 주는 거예요.</p>'
+    +'<label>목표 코인 (개)<input type="number" id="coinGoalCoins" min="10" step="10" value="'+g.coins+'"></label>'
+    +'<label>다 모으면 용돈 (원)<input type="number" id="coinGoalWon" min="0" step="100" value="'+g.won+'"></label>'
+    +'<button type="button" class="coin-save" id="coinSave">저장하기</button>'
+    +(bal()>=g.coins?'<button type="button" class="coin-exchange" id="coinExchange">용돈 줬어요 · 코인 '+fmt(g.coins)+'개 차감</button>':"")
+    +'<button type="button" class="coin-cancel" id="coinCancel">닫기</button></div>';
+  document.body.appendChild(m);
+  m.querySelector("#coinCancel").onclick=function(){m.remove();};
+  m.addEventListener("click",function(e){if(e.target===m)m.remove();});
+  m.querySelector("#coinSave").onclick=function(){
+    var c=Math.max(10,parseInt(m.querySelector("#coinGoalCoins").value,10)||1000);
+    var w=Math.max(0,parseInt(m.querySelector("#coinGoalWon").value,10)||0);
+    storeSet("kk-coin-goal",c+":"+w);render();m.remove();toast("🪙 목표를 정했어요!");
+  };
+  var ex=m.querySelector("#coinExchange");
+  if(ex)ex.onclick=function(){
+    storeSet("kk-coin-bal",String(Math.max(0,bal()-goal().coins)));
+    render();sync();m.remove();toast("🪙 교환 완료! 또 모아봐요");
+  };
+}
+function init(){
+  var btn=document.getElementById("coinSettings");
+  if(btn)btn.addEventListener("click",openSettings);
+  render();
+  if(nickname()){
+    fetch(SB_URL+"/rest/v1/scores?select=score&subject=eq.daily&level=eq.coin&unit=eq."+encodeURIComponent("잔액")+"&device_id=eq."+encodeURIComponent(deviceId()),
+      {headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}})
+      .then(function(r){return r.ok?r.json():[];})
+      .then(function(rows){if(rows[0]&&rows[0].score>bal()){storeSet("kk-coin-bal",String(rows[0].score));render();}})
+      .catch(function(){});
+  }
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
 </body>
 </html>

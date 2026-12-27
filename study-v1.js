@@ -439,7 +439,7 @@ function renderBanner(){
     line2="순위 불러오는 중…";
   }
   var nickLine=kkNickname()?'<div class="rank-nick"><span>내 닉네임: <b>'+kkEsc(kkNickname())+'</b> 님</span><button type="button" class="rank-btn" onclick="askNickname(true)">닉네임 바꾸기</button></div>':"";
-  banner.innerHTML=nickLine+line1+kkTopLine()+(line2?'<div class="rank-line">'+line2+"</div>":"");
+  banner.innerHTML=nickLine+(window.kkCoinChipHTML?'<div class="rank-nick">'+window.kkCoinChipHTML()+'</div>':"")+line1+kkTopLine()+(line2?'<div class="rank-line">'+line2+"</div>":"");
 }
 function fetchRank(){
   if(!state.level||state.bestScore<=0||!kkNickname()){ renderBanner(); return Promise.resolve(); }
@@ -676,6 +676,7 @@ function nudge(msg){
 function onCorrect(){
   state.correct++;
   state.streak++;
+  if(window.kkCoinEarn)window.kkCoinEarn(1+(state.streak%3===0?2:0)+(state.streak>=10?10:0));
   state.bestStreak=Math.max(state.bestStreak,state.streak);
   var ratio=state.timeLimit===0?0:Math.max(0,Math.min(1,(state.deadline-Date.now())/((state.effLimit||state.timeLimit)*1000)));
   var speedBonus=Math.round(900*ratio*ratio);
