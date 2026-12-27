@@ -185,7 +185,10 @@
 if(window.__kkCoin)return;window.__kkCoin=1;
 var SB_URL="https://ustqxqhdnwtqioljobyd.supabase.co";
 var SB_KEY="sb_publishable_fVwg5dmS-RJJRJQopPrhaw_3BfN6hRn";
-var DAY_CAP=200,WEEK_GOAL=500;
+var WEEK_GOAL=500;
+/* 학년 가중치: 1~2학년 1.0배(하루 200개), 3~4학년 1.3배(260개), 5~6학년·성인 1.6배(320개) */
+function coinWeight(){var g=grade();return g<=2?1.0:(g<=4?1.3:1.6);}
+function coinDayCap(){var g=grade();return g<=2?200:(g<=4?260:320);}
 function pad(n){return (n<10?"0":"")+n;}
 function dateStr(d){return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate());}
 var TODAY=dateStr(new Date(Date.now()+9*3600*1000));
@@ -237,12 +240,17 @@ function sync(){
 }
 function earn(n){
   n=Math.floor(n);if(n<=0)return 0;
-  var room=DAY_CAP-todayEarned();if(room<=0)return 0;
-  n=Math.min(n,room);
-  var h=hist();h[TODAY]=(h[TODAY]||0)+n;saveHist(h);
-  storeSet("kk-coin-bal",String(bal()+n));
-  render();sync();toast("🪙 +"+n+" 깡코인!");
-  return n;
+  var room=coinDayCap()-todayEarned();if(room<=0)return 0;
+  var frac=parseFloat(storeGet("kk-coin-frac"))||0;
+  var total=frac+n*coinWeight();
+  var whole=Math.floor(total+1e-9);
+  if(whole>=room){whole=room;storeSet("kk-coin-frac","0");}
+  else storeSet("kk-coin-frac",String(Math.round((total-whole)*1000)/1000));
+  if(whole<=0)return 0;
+  var h=hist();h[TODAY]=(h[TODAY]||0)+whole;saveHist(h);
+  storeSet("kk-coin-bal",String(bal()+whole));
+  render();sync();toast("🪙 +"+whole+" 깡코인!");
+  return whole;
 }
 window.kkCoinEarn=earn;
 window.kkCoinBal=bal;
@@ -257,7 +265,7 @@ function openSettings(){
   var g=goal();
   var m=document.createElement("div");m.className="coin-modal";
   m.innerHTML='<div class="coin-box"><h3>🪙 깡코인 부모 설정</h3>'
-    +'<p style="margin:0;color:#6b7889;font-weight:600;font-size:14px">목표를 정해두면 아이가 진행바를 보면서 모아요.</p>'
+    +'<p style="margin:0;color:#6b7889;font-weight:600;font-size:14px">목표를 정해두면 아이가 진행바를 보면서 모아요. 적립 배율은 1~2학년 1.0배, 3~4학년 1.3배, 5~6학년·성인 1.6배이고, 하루 상한은 학년별로 200/260/320개예요.</p>'
     +'<label>목표 코인 (개)<input type="number" id="coinGoalCoins" min="10" step="10" value="'+g.coins+'"></label>'
     +'<button type="button" class="coin-save" id="coinSave">저장하기</button>'
     +(bal()>=g.coins?'<button type="button" class="coin-exchange" id="coinExchange">목표 교환 · 코인 '+fmt(g.coins)+'개 차감</button>':"")
