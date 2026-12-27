@@ -430,12 +430,12 @@ function kkLoadUnitTops(){
 function renderBanner(){
   var banner=$("bestBanner"); if(!banner) return;
   var best=Math.max(state.bestScore,state.score);
-  var line1="🏆 내 최고점수 <b>"+fmt(best)+"점</b>";
+  var line1="🏆 내 최고점수 <b>"+fmt(best)+"점</b>";var rankLine="";
   var line2="";
   if(kkPractice()){
     line2=kkGrade()>state.level.grade?"연습 모드예요. 순위는 자기 학년 단원에서만 올라가요":"도전 모드예요. 점수는 1.2배지만 순위는 자기 학년 단원에서만 올라가요";
   }else if(state.rank && state.rankKey===kkRankKey()){
-    line1+=" · <b>"+state.rank.rank+"위</b> / 전체 "+fmt(Math.max(state.rank.total,state.rank.rank))+"명";
+    rankLine="🎖️ <b>"+state.rank.rank+"위</b> / 전체 "+fmt(Math.max(state.rank.total,state.rank.rank))+"명";
     if(state.rank.nextScore!=null)
       line2="⬆️ "+(state.rank.rank-1)+"위 "+kkEsc(state.rank.nextName)+"("+fmt(state.rank.nextScore)+"점)까지 <b>"+fmt(state.rank.nextScore-state.bestScore+1)+"점</b> 남았어요";
     else if(state.rank.total>1) line2="👑 현재 1등이에요. 기록을 지켜보세요!";
@@ -447,8 +447,8 @@ function renderBanner(){
   }else{
     line2="순위 불러오는 중…";
   }
-  var nickLine=kkNickname()?'<div class="rank-nick"><span>내 닉네임: <b>'+kkEsc(kkNickname())+'</b> 님</span><button type="button" class="rank-btn" onclick="askNickname(true)">닉네임 바꾸기</button></div>':"";
-  banner.innerHTML=nickLine+(window.kkCoinChipHTML?'<div class="rank-nick">'+window.kkCoinChipHTML()+'</div>':"")+line1+kkTopLine()+(line2?'<div class="rank-line">'+line2+"</div>":"");
+  var nickLine=kkNickname()?'<button type="button" class="kk-nick-btn" onclick="askNickname(true)" aria-label="닉네임 바꾸기" title="닉네임 바꾸기">👤 <b>'+kkEsc(kkNickname())+'</b> 님 <span aria-hidden="true">✏️</span></button>':'<button type="button" class="kk-nick-btn" onclick="askNickname(true)" aria-label="닉네임 정하기" title="닉네임 정하기">👤 닉네임 정하기 <span aria-hidden="true">✏️</span></button>';
+  banner.innerHTML='<div class="kk-banner-col kk-banner-left"><span class="rank-main">'+line1+'</span>'+(rankLine?'<span class="rank-rank">'+rankLine+'</span>':"")+((kkTopLine()).replace("이 단원 1위","1위").replace("이 단계 1위","1위").replace(" · 내 기록이에요"," · 내 기록"))+'</div><div class="kk-banner-col kk-banner-right">'+nickLine+(window.kkCoinChipHTML?window.kkCoinChipHTML():"")+'</div>'+(line2&&line2.indexOf("닉네임 정하고")<0?'<div class="rank-line kk-banner-foot">'+line2+"</div>":"");
 }
 function fetchRank(){
   if(!state.level||state.bestScore<=0||!kkNickname()){ renderBanner(); return Promise.resolve(); }
