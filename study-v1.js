@@ -6,6 +6,8 @@ function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 function gcd(a,b){ return b===0?a:gcd(b,a%b); }
 function lcm(a,b){ return a*b/gcd(a,b); }
 function fmt(n){ return n.toLocaleString("ko-KR"); }
+/* kk-num-part 2026-12-27: 숫자 뒤 조사 (읽는 소리 받침 기준, 로/으로는 ㄹ 받침 예외; 소수는 마지막 자리 기준) */
+function kkNumPart(n,withB,withoutB){ var s=String(n).replace(/[^0-9]/g,""); var d=Number(s.charAt(s.length-1)||0); var batchim=[1,1,0,1,0,0,1,1,1,0][d]; if(withB==="으로"&&(d===1||d===7||d===8))return withoutB; return batchim?withB:withoutB; }
 function fracStr(n,d){ var g=gcd(Math.abs(n),Math.abs(d)); n/=g; d/=g; return d===1?String(n):n+"/"+d; }
 function dec(n){ return Math.round(n*1000)/1000; }
 
@@ -28,19 +30,19 @@ var LEVELS=[
     function(){ var a=ri(2,9),b=ri(1,a-1); return P("뺄셈",a+" − "+b+" = ?",a-b,null,a+"개에서 "+b+"개를 덜어내면 몇 개가 남을까요?"); },
     function(){ var a=ri(1,9); return P("10 만들기","□ + "+a+" = 10",10-a,null,a+"에 몇을 더하면 10이 될까요? 10의 짝꿍을 떠올려보세요."); },
     function(){ var a=ri(3,9); return P("수 세기",a+"보다 1 큰 수는?",a+1,null,"수를 셀 때 "+a+" 다음에 오는 수예요."); },
-    function(){ var a=ri(2,9),b=ri(2,9); if(a===b)b=a===9?8:a+1; return P("수 비교",a+"와 "+b+" 중 더 큰 수는?",Math.max(a,b),null,"수직선에서 오른쪽에 있을수록 큰 수예요."); }
+    function(){ var a=ri(2,9),b=ri(2,9); if(a===b)b=a===9?8:a+1; return P("수 비교",a+kkNumPart(a,"과","와")+" "+b+" 중 더 큰 수는?",Math.max(a,b),null,"수직선에서 오른쪽에 있을수록 큰 수예요."); }
   ]},
 { id:"1-2", grade:1, sem:2, color:"#ff8a3d",
   topics:"100까지의 수 · 받아올림 덧셈과 뺄셈",
   example:"7 + 8 = ?",
   guide:"100까지의 수를 읽고, 10을 만들어 더하는 받아올림과 받아내림을 배워요. 이후 모든 계산의 기초예요.",
   gens:[
-    function(){ var a=ri(5,9),b=ri(11-a,9); return P("받아올림 덧셈",a+" + "+b+" = ?",a+b,null,a+"에 "+(10-a)+"을 더해 먼저 10을 만들고, 남은 "+(b-(10-a))+"을 더해보세요."); },
-    function(){ var a=ri(11,18),b=ri(a-9,9); if(b<2)b=2; return P("받아내림 뺄셈",a+" − "+b+" = ?",a-b,null,a+"에서 먼저 "+(a-10)+"을 빼 10을 만들고, 남은 만큼 더 빼보세요."); },
+    function(){ var a=ri(5,9),b=ri(11-a,9); return P("받아올림 덧셈",a+" + "+b+" = ?",a+b,null,a+"에 "+(10-a)+kkNumPart(10-a,"을","를")+" 더해 먼저 10을 만들고, 남은 "+(b-(10-a))+kkNumPart(b-(10-a),"을","를")+" 더해보세요."); },
+    function(){ var a=ri(11,18),b=ri(a-9,9); if(b<2)b=2; return P("받아내림 뺄셈",a+" − "+b+" = ?",a-b,null,a+"에서 먼저 "+(a-10)+kkNumPart(a-10,"을","를")+" 빼 10을 만들고, 남은 만큼 더 빼보세요."); },
     function(){ var a=ri(2,9)*10,b=ri(1,9)*10; if(a+b>100)b=10; return P("몇십 덧셈",a+" + "+b+" = ?",a+b,null,"10이 몇 개인지 세어보세요. "+(a/10)+"개와 "+(b/10)+"개를 합치면요."); },
     function(){ var a=ri(4,9)*10,b=ri(1,a/10-1)*10; return P("몇십 뺄셈",a+" − "+b+" = ?",a-b,null,"10이 "+(a/10)+"개에서 "+(b/10)+"개를 빼는 거예요."); },
     function(){ var a=ri(21,98); return P("100까지의 수",a+"보다 1 큰 수는?",a+1,null,"일의 자리에 1을 더해보세요. 9 다음은 십의 자리가 바뀌어요."); },
-    function(){ var t=ri(2,9),o=ri(1,9); return P("자리의 값","10이 "+t+"개, 1이 "+o+"개인 수는?",t*10+o,null,"10이 "+t+"개면 "+(t*10)+", 거기에 "+o+"을 더해요."); }
+    function(){ var t=ri(2,9),o=ri(1,9); return P("자리의 값","10이 "+t+"개, 1이 "+o+"개인 수는?",t*10+o,null,"10이 "+t+"개면 "+(t*10)+", 거기에 "+o+kkNumPart(o,"을","를")+" 더해요."); }
   ]},
 { id:"2-1", grade:2, sem:1, color:"#f5a623",
   topics:"세 자리 수 · 두 자리 덧셈과 뺄셈 · 곱셈 기초",
@@ -50,21 +52,21 @@ var LEVELS=[
     function(){ var a=ri(25,89),b=ri(15,89); return P("두 자리 덧셈",a+" + "+b+" = ?",a+b,null,"일의 자리끼리 먼저 더하고, 10이 넘으면 십의 자리로 올려주세요."); },
     function(){ var a=ri(41,99),b=ri(15,a-11); return P("두 자리 뺄셈",a+" − "+b+" = ?",a-b,null,"일의 자리에서 못 빼면 십의 자리에서 10을 빌려오세요."); },
     function(){ var a=ri(2,9)*100,b=ri(1,9)*100; if(a+b>900)b=100; return P("몇백 덧셈",fmt(a)+" + "+fmt(b)+" = ?",a+b,null,"100이 몇 개인지 세어보세요."); },
-    function(){ var a=ri(2,5),b=ri(2,9); return P("곱셈 기초",b+"씩 "+a+"묶음은 모두 몇 개?",a*b,null,b+"를 "+a+"번 더한 것과 같아요. "+Array(a).fill(b).join(" + ")+"를 계산해보세요."); },
-    function(){ var a=ri(3,9),b=ri(2,5); return P("곱셈 기초",a+" × "+b+" = ?",a*b,null,a+"를 "+b+"번 더해보세요."); },
-    function(){ var h=ri(2,9),t=ri(1,9),o=ri(1,9); return P("세 자리 수","100이 "+h+"개, 10이 "+t+"개, 1이 "+o+"개인 수는?",h*100+t*10+o,null,"백의 자리 "+h+", 십의 자리 "+t+", 일의 자리 "+o+"을 차례로 써보세요."); }
+    function(){ var a=ri(2,5),b=ri(2,9); return P("곱셈 기초",b+"씩 "+a+"묶음은 모두 몇 개?",a*b,null,b+kkNumPart(b,"을","를")+" "+a+"번 더한 것과 같아요. "+Array(a).fill(b).join(" + ")+kkNumPart(b,"을","를")+" 계산해보세요."); },
+    function(){ var a=ri(3,9),b=ri(2,5); return P("곱셈 기초",a+" × "+b+" = ?",a*b,null,a+kkNumPart(a,"을","를")+" "+b+"번 더해보세요."); },
+    function(){ var h=ri(2,9),t=ri(1,9),o=ri(1,9); return P("세 자리 수","100이 "+h+"개, 10이 "+t+"개, 1이 "+o+"개인 수는?",h*100+t*10+o,null,"백의 자리 "+h+", 십의 자리 "+t+", 일의 자리 "+o+kkNumPart(o,"을","를")+" 차례로 써보세요."); }
   ]},
 { id:"2-2", grade:2, sem:2, color:"#e8b400",
   topics:"구구단 · 네 자리 수 · 시간 계산",
   example:"7 × 8 = ?",
   guide:"구구단을 외우고 네 자리 수까지 다뤄요. 구구단은 3학년 곱셈·나눗셈의 열쇠라 여기서 확실히 익혀두는 게 좋아요.",
   gens:[
-    function(){ var a=ri(2,9),b=ri(2,9); return P("구구단",a+" × "+b+" = ?",a*b,null,a+"단을 떠올려보세요. "+a+" × "+(b-1)+"에 "+a+"를 더해도 돼요."); },
-    function(){ var a=ri(2,9),b=ri(3,9); return P("구구단","□ × "+a+" = "+(a*b),b,null,a+"단에서 "+(a*b)+"이 되는 곱셈을 찾아보세요."); },
+    function(){ var a=ri(2,9),b=ri(2,9); return P("구구단",a+" × "+b+" = ?",a*b,null,a+"단을 떠올려보세요. "+a+" × "+(b-1)+"에 "+a+kkNumPart(a,"을","를")+" 더해도 돼요."); },
+    function(){ var a=ri(2,9),b=ri(3,9); return P("구구단","□ × "+a+" = "+(a*b),b,null,a+"단에서 "+(a*b)+kkNumPart(a*b,"이","가")+" 되는 곱셈을 찾아보세요."); },
     function(){ var a=ri(12,89)*100,b=ri(11,89)*100; if(a+b>9900)b=1000; return P("네 자리 수 덧셈",fmt(a)+" + "+fmt(b)+" = ?",a+b,null,"100이 몇 개인지 세면 쉬워요."); },
-    function(){ var h=ri(2,6); return P("시간 계산",h+"시간은 몇 분?",h*60,null,"1시간은 60분이에요. 60 × "+h+"를 계산해보세요."); },
+    function(){ var h=ri(2,6); return P("시간 계산",h+"시간은 몇 분?",h*60,null,"1시간은 60분이에요. 60 × "+h+kkNumPart(h,"을","를")+" 계산해보세요."); },
     function(){ var a=ri(3,9)*1000,b=ri(1,a/1000-1)*1000; return P("네 자리 수 뺄셈",fmt(a)+" − "+fmt(b)+" = ?",a-b,null,"1000이 몇 개인지 세어보세요."); },
-    function(){ var a=ri(2,9),b=ri(2,9); return P("구구단 활용","사탕이 한 봉지에 "+a+"개씩 "+b+"봉지 있어요. 모두 몇 개?",a*b,null,a+" × "+b+"를 계산해보세요."); }
+    function(){ var a=ri(2,9),b=ri(2,9); return P("구구단 활용","사탕이 한 봉지에 "+a+"개씩 "+b+"봉지 있어요. 모두 몇 개?",a*b,null,a+" × "+b+kkNumPart(b,"을","를")+" 계산해보세요."); }
   ]},
 { id:"3-1", grade:3, sem:1, color:"#2ec4a6",
   topics:"세 자리 덧셈과 뺄셈 · 나눗셈 기초 · 분수 기초",
@@ -73,10 +75,10 @@ var LEVELS=[
   gens:[
     function(){ var a=ri(215,789),b=ri(128,789); return P("세 자리 덧셈",fmt(a)+" + "+fmt(b)+" = ?",a+b,null,"일의 자리부터 차례로 더하고, 받아올림을 잊지 마세요."); },
     function(){ var a=ri(421,989),b=ri(135,a-120); return P("세 자리 뺄셈",fmt(a)+" − "+fmt(b)+" = ?",a-b,null,"일의 자리부터 빼고, 못 빼면 윗자리에서 빌려오세요."); },
-    function(){ var b=ri(2,9),q=ri(3,9); return P("나눗셈 기초",(b*q)+" ÷ "+b+" = ?",q,null,b+"단 구구단에서 "+(b*q)+"이 되는 곱셈을 찾아보세요."); },
+    function(){ var b=ri(2,9),q=ri(3,9); return P("나눗셈 기초",(b*q)+" ÷ "+b+" = ?",q,null,b+"단 구구단에서 "+(b*q)+kkNumPart(b*q,"이","가")+" 되는 곱셈을 찾아보세요."); },
     function(){ var b=ri(3,9),q=ri(11,29); return P("두 자리 ÷ 한 자리",(b*q)+" ÷ "+b+" = ?",q,null,"십의 자리부터 나누고, 남은 수와 일의 자리를 합쳐 다시 나눠보세요."); },
     function(){ var d=pick([5,7,8,9,10]),a=ri(1,d-2),b=ri(1,d-a-1); return P("분수 기초",a+"/"+d+" + "+b+"/"+d+" = ?", (a+b)/d, fracStr(a+b,d), "분모가 같으면 분자끼리만 더해요. 위에 분자, 아래에 분모를 입력하세요."); },
-    function(){ var a=ri(12,49),b=ri(3,9); return P("곱셈 기초",a+" × "+b+" = ?",a*b,null,a+"를 십의 자리와 일의 자리로 나눠 각각 "+b+"를 곱해보세요."); }
+    function(){ var a=ri(12,49),b=ri(3,9); return P("곱셈 기초",a+" × "+b+" = ?",a*b,null,a+kkNumPart(a,"을","를")+" 십의 자리와 일의 자리로 나눠 각각 "+b+kkNumPart(b,"을","를")+" 곱해보세요."); }
   ]},
 { id:"3-2", grade:3, sem:2, color:"#1a9e6b",
   topics:"곱셈 · 세 자리 ÷ 한 자리 나눗셈 · 분수",
@@ -84,23 +86,23 @@ var LEVELS=[
   guide:"두 자리 × 한 자리 곱셈과 세 자리 ÷ 한 자리 나눗셈을 배워요. 나머지가 있는 나눗셈도 여기서 나와요.",
   gens:[
     function(){ var b=ri(3,9),q=ri(102,289); return P("세 자리 ÷ 한 자리",(b*q)+" ÷ "+b+" = ?",q,null,"백의 자리부터 한 자리씩 나눠보세요. 세로셈으로 차근차근요."); },
-    function(){ var b=ri(3,9),q=ri(24,98),r=ri(1,b-1); return PR("나머지가 있는 나눗셈",(b*q+r)+" ÷ "+b+" = ?",q,r,b+"로 나눌 수 있는 가장 큰 몫을 찾고, 남은 수가 나머지예요."); },
+    function(){ var b=ri(3,9),q=ri(24,98),r=ri(1,b-1); return PR("나머지가 있는 나눗셈",(b*q+r)+" ÷ "+b+" = ?",q,r,b+kkNumPart(b,"으로","로")+" 나눌 수 있는 가장 큰 몫을 찾고, 남은 수가 나머지예요."); },
     function(){ var a=ri(23,89),b=ri(3,9); return P("두 자리 × 한 자리",a+" × "+b+" = ?",a*b,null,"일의 자리부터 곱하고 받아올림을 더해주세요."); },
-    function(){ var a=ri(12,49),b=ri(11,29); return P("두 자리 × 두 자리",a+" × "+b+" = ?",a*b,null,b+"를 "+(Math.floor(b/10)*10)+"과 "+(b%10)+"으로 나눠 각각 곱한 뒤 더해보세요."); },
+    function(){ var a=ri(12,49),b=ri(11,29); return P("두 자리 × 두 자리",a+" × "+b+" = ?",a*b,null,b+kkNumPart(b,"을","를")+" "+(Math.floor(b/10)*10)+"과 "+(b%10)+kkNumPart(b%10,"으로","로")+" 나눠 각각 곱한 뒤 더해보세요."); },
     function(){ var d=pick([6,7,8,9,10,12]),a=ri(3,d-1),b=ri(1,a-1); return P("분수 뺄셈",a+"/"+d+" − "+b+"/"+d+" = ?",(a-b)/d,fracStr(a-b,d),"분모는 그대로, 분자끼리만 빼요. 위에 분자, 아래에 분모를 입력하세요."); },
-    function(){ var d=pick([4,5,6,8,10]),a=ri(1,d-1); return P("분수와 소수","1을 "+d+"로 똑같이 나눈 것 중 "+a+"개는 분수로?",a/d,fracStr(a,d),"전체를 "+d+"조각으로 나눈 중 "+a+"조각이에요. "+a+"/"+d+"처럼 입력하세요."); }
+    function(){ var d=pick([4,5,6,8,10]),a=ri(1,d-1); return P("분수와 소수","1을 "+d+kkNumPart(d,"으로","로")+" 똑같이 나눈 것 중 "+a+"개는 얼마일까요? 분수로 나타내세요.",a/d,fracStr(a,d),"전체를 "+d+"조각으로 나눈 중 "+a+"조각이에요. "+a+"/"+d+"처럼 입력하세요."); }
   ]},
 { id:"4-1", grade:4, sem:1, color:"#3a86ff",
   topics:"큰 수 · 곱셈과 나눗셈 심화 · 각도",
   example:"234 × 12 = ?",
   guide:"만·억 단위의 큰 수와 세 자리 × 두 자리 곱셈, 두 자리 수로 나누는 나눗셈을 배워요. 각도의 합도 나와요.",
   gens:[
-    function(){ var a=ri(112,489),b=ri(12,49); return P("세 자리 × 두 자리",fmt(a)+" × "+b+" = ?",a*b,null,b+"를 십의 자리와 일의 자리로 나눠 곱한 뒤 더해보세요."); },
-    function(){ var b=ri(12,39),q=ri(6,29); return P("두 자리 수로 나누기",(b*q)+" ÷ "+b+" = ?",q,null,b+"에 몇을 곱하면 "+(b*q)+"이 될까요? 어림해서 곱해보는 게 요령이에요."); },
+    function(){ var a=ri(112,489),b=ri(12,49); return P("세 자리 × 두 자리",fmt(a)+" × "+b+" = ?",a*b,null,b+kkNumPart(b,"을","를")+" 십의 자리와 일의 자리로 나눠 곱한 뒤 더해보세요."); },
+    function(){ var b=ri(12,39),q=ri(6,29); return P("두 자리 수로 나누기",(b*q)+" ÷ "+b+" = ?",q,null,b+"에 몇을 곱하면 "+(b*q)+kkNumPart(b*q,"이","가")+" 될까요? 어림해서 곱해보는 게 요령이에요."); },
     function(){ var a=ri(3,9); return P("큰 수","10000이 "+a+"개이면 얼마?",a*10000,fmt(a*10000),"10000이 "+a+"개면 "+a+"만이 돼요. 0의 개수를 세어보세요."); },
     function(){ var a=ri(15,89)*1000,b=ri(12,89)*1000; return P("큰 수 덧셈",fmt(a)+" + "+fmt(b)+" = ?",a+b,fmt(a+b),"천의 자리까지 맞춰서 더해보세요."); },
-    function(){ var a=ri(25,155); return P("각도","평각 180°에서 "+a+"°를 빼면 몇 도?",180-a,(180-a)+"°","180 − "+a+"를 계산해보세요. 답은 숫자만 입력하면 돼요."); },
-    function(){ var a=ri(20,70); return P("각도","직각 90°에서 "+a+"°를 빼면 몇 도?",90-a,(90-a)+"°","90 − "+a+"를 계산해보세요. 답은 숫자만 입력하면 돼요."); }
+    function(){ var a=ri(25,155); return P("각도","평각 180°에서 "+a+"°를 빼면 몇 도?",180-a,(180-a)+"°","180 − "+a+kkNumPart(a,"을","를")+" 계산해보세요. 답은 숫자만 입력하면 돼요."); },
+    function(){ var a=ri(20,70); return P("각도","직각 90°에서 "+a+"°를 빼면 몇 도?",90-a,(90-a)+"°","90 − "+a+kkNumPart(a,"을","를")+" 계산해보세요. 답은 숫자만 입력하면 돼요."); }
   ]},
 { id:"4-2", grade:4, sem:2, color:"#4361ee",
   topics:"분수와 소수의 덧셈과 뺄셈 · 삼각형의 각",
@@ -125,15 +127,15 @@ var LEVELS=[
   guide:"최대공약수·최소공배수를 배우고, 분모가 다른 분수도 통분해서 계산하게 돼요. 중학교 수학의 토대예요.",
   gens:[
     function(){ var g=ri(3,12),a=g*ri(2,5),b=g*ri(2,5); if(a===b)b+=g; var ans=gcd(a,b);
-      return P("최대공약수",a+"와 "+b+"의 최대공약수는?",ans,null,"두 수를 모두 나눌 수 있는 수 중 가장 큰 수예요."); },
-    function(){ var a=ri(4,12),b=ri(4,15); if(a===b)b+=2; return P("최소공배수",a+"와 "+b+"의 최소공배수는?",lcm(a,b),null,a+"의 배수와 "+b+"의 배수 중 가장 먼저 만나는 수예요."); },
+      return P("최대공약수",a+kkNumPart(a,"과","와")+" "+b+"의 최대공약수는?",ans,null,"두 수를 모두 나눌 수 있는 수 중 가장 큰 수예요."); },
+    function(){ var a=ri(4,12),b=ri(4,15); if(a===b)b+=2; return P("최소공배수",a+kkNumPart(a,"과","와")+" "+b+"의 최소공배수는?",lcm(a,b),null,a+"의 배수와 "+b+"의 배수 중 가장 먼저 만나는 수예요."); },
     function(){ var d1=pick([3,4,5,6]),d2=pick([4,5,6,8,10]); if(d1===d2)d2+=1;
       var a=ri(1,d1-1),b=ri(1,d2-1),n=a*d2+b*d1,d=d1*d2;
-      return P("분수 덧셈",a+"/"+d1+" + "+b+"/"+d2+" = ?",n/d,fracStr(n,d),"분모를 "+lcm(d1,d2)+"로 통분한 뒤 분자끼리 더해요. 답은 약분해서 입력하세요."); },
+      return P("분수 덧셈",a+"/"+d1+" + "+b+"/"+d2+" = ?",n/d,fracStr(n,d),"분모를 "+lcm(d1,d2)+kkNumPart(lcm(d1,d2),"으로","로")+" 통분한 뒤 분자끼리 더해요. 답은 약분해서 입력하세요."); },
     function(){ var d1=pick([3,4,6]),d2=pick([4,5,8,10]); if(d1===d2)d2+=2;
       var a=ri(2,d1-1),b=1,n=a*d2-b*d1,d=d1*d2; if(n<=0){a=d1-1;n=a*d2-b*d1;}
       return P("분수 뺄셈",a+"/"+d1+" − "+b+"/"+d2+" = ?",n/d,fracStr(n,d),"통분해서 분모를 같게 만든 뒤 분자끼리 빼요."); },
-    function(){ var g=ri(2,9),a,b; do{ a=ri(1,8); b=a+ri(1,6); }while(gcd(a,b)>1); return P("약분",(a*g)+"/"+(b*g)+"을 약분하면?",a/b,fracStr(a,b),"분자와 분모를 공약수 "+g+"로 나눠보세요."); },
+    function(){ var g=ri(2,9),a,b; do{ a=ri(1,8); b=a+ri(1,6); }while(gcd(a,b)>1); return P("약분",(a*g)+"/"+(b*g)+kkNumPart(a*g,"을","를")+" 약분하면?",a/b,fracStr(a,b),"분자와 분모를 공약수 "+g+kkNumPart(g,"으로","로")+" 나눠보세요."); },
     function(){ var w=ri(6,19),h=ri(4,15); return P("직사각형의 넓이","가로 "+w+"cm, 세로 "+h+"cm인 직사각형의 넓이는 몇 cm²?",w*h,(w*h)+"cm²","가로 × 세로를 계산해보세요. 답은 숫자만 입력하면 돼요."); }
   ]},
 { id:"5-2", grade:5, sem:2, color:"#9b4dca",
@@ -166,7 +168,7 @@ var LEVELS=[
       return P("소수로 나누기",a+" ÷ "+b+" = ?",q,null,"두 수에 10을 곱해 자연수 나눗셈으로 바꿔보세요."); },
     function(){ var whole=pick([20,25,40,50,80,100,200]),pct=pick([10,20,25,30,40,50,60,75,80]);
       var part=whole*pct/100;
-      return P("백분율",part+"은(는) "+whole+"의 몇 %?",pct,pct+"%","비교하는 양 ÷ 기준량 × 100을 계산해보세요. 답은 숫자만 입력하면 돼요."); },
+      return P("백분율",part+kkNumPart(part,"은","는")+" "+whole+"의 몇 %?",pct,pct+"%","비교하는 양 ÷ 기준량 × 100을 계산해보세요. 답은 숫자만 입력하면 돼요."); },
     function(){ var d=pick([4,6,8,10,12,20]); return P("원의 둘레","지름이 "+d+"cm인 원의 둘레는 몇 cm? (원주율 3.14)",dec(d*3.14),dec(d*3.14)+"cm","지름 × 3.14를 계산해보세요."); },
     function(){ var a=ri(2,9),b=ri(2,9); return P("비와 비율","빨간 구슬 "+a+"개와 파란 구슬 "+b+"개의 비를 빨간 구슬 : 파란 구슬로 나타낼 때 전항은?",a,null,"비 a : b에서 앞의 수 a가 전항이에요."); }
   ]},
@@ -181,10 +183,10 @@ var LEVELS=[
       return P("혼합계산",a+" × "+b+" − "+c+" = ?",ans,String(ans),"곱셈을 먼저 계산하고 그다음 뺄셈을 해요."); },
     function(){ var d=pick([2,4,5,10]),a=ri(1,d-1),decPart=pick([0.25,0.5,0.75,1.5,2.5]);
       var ans=dec(a/d+decPart);
-      return P("분수와 소수",a+"/"+d+" + "+decPart+" = ?",ans,String(ans),"분수를 소수로 바꿔서 더해보세요. "+a+"/"+d+" = "+dec(a/d)+"이에요."); },
+      return P("분수와 소수",a+"/"+d+" + "+decPart+" = ?",ans,String(ans),"분수를 소수로 바꿔서 더해보세요. "+a+"/"+d+" = "+dec(a/d)+kkNumPart(dec(a/d),"이에요","예요")+"."); },
     function(){ var a=ri(2,5),b=ri(2,5),unit=ri(2,9); if(a===b)b+=1;
       var total=(a+b)*unit, big=Math.max(a,b)*unit;
-      return P("비례배분",total+"을(를) "+a+" : "+b+"로 나눌 때 더 큰 쪽은 얼마?",big,null,"전체를 "+(a+b)+"등분한 한 몫은 "+unit+"이에요."); },
+      return P("비례배분",total+kkNumPart(total,"을","를")+" "+a+" : "+b+"의 비로 나눌 때 더 큰 쪽은 얼마?",big,null,"전체를 "+(a+b)+"등분한 한 몫은 "+unit+kkNumPart(unit,"이에요","예요")+"."); },
     function(){ var a=ri(3,8),b=ri(3,8);
       return P("경우의 수","상의 "+a+"벌과 하의 "+b+"벌로 만들 수 있는 옷차림은 몇 가지?",a*b,(a*b)+"가지","상의 선택마다 하의 "+b+"가지를 입을 수 있어요. 곱해보세요."); },
     function(){ var r=pick([2,3,5,10]),h=ri(3,10);
@@ -734,7 +736,7 @@ function onTimeout(){
 function celebrate(){
   soundWin();
   var isBest=recordBest(); updateStats();
-  $("celebText").innerHTML='<span class="meme-big">줴줴이야~</span>'+state.level.id+" 단계에서 10문제를 연속으로 맞혔어요.<br />이번 도전 점수는 <b>"+fmt(state.score)+"점</b>"+(isBest?" 최고 기록이에요!":" (최고 "+fmt(state.bestScore)+"점)")+"예요.";
+  $("celebText").innerHTML='<span class="meme-big">줴줴이야~</span>'+state.level.id+" 단계에서 10문제를 연속으로 맞혔어요.<br />이번 도전 점수는 <b>"+fmt(state.score)+"점</b>"+(isBest?" 최고 기록이에요!":" (최고 "+fmt(state.bestScore)+"점)이에요.");
   $("overlay").classList.add("on");
   var colors=["#ff6b5e","#ffc93c","#2ec4a6","#3a86ff","#e5488c"];
   for(var i=0;i<60;i++){
@@ -833,59 +835,59 @@ function W(text,answer,display,hint,grade){
 var WP=[
 [ // 1-1
  function(){ var n=pick(KK_NAMES),it=pick(KK_ITEMS),a=ri(2,6),b=ri(1,9-a);
-   return W(kkSubj(n)+" "+it[0]+" "+a+it[1]+kkPart(it[1],"이","가")+" 있어요. "+b+it[1]+kkPart(it[1],"을","를")+" 더 받으면 모두 몇 "+it[1]+"일까요?",a+b,(a+b)+it[1],a+"에 "+b+"를 더해요.",1); },
+   return W(kkSubj(n)+" "+it[0]+" "+a+it[1]+kkPart(it[1],"이","가")+" 있어요. "+b+it[1]+kkPart(it[1],"을","를")+" 더 받으면 모두 몇 "+it[1]+"일까요?",a+b,(a+b)+it[1],a+"에 "+b+kkNumPart(b,"을","를")+" 더해요.",1); },
  function(){ var n=pick(KK_NAMES),it=pick(KK_ITEMS),a=ri(4,9),b=ri(1,a-1);
-   return W(kkSubj(n)+" "+it[0]+" "+a+it[1]+" 중 "+b+it[1]+kkPart(it[1],"을","를")+" 친구에게 줬어요. 남은 "+it[0]+kkPart(it[0],"은","는")+" 몇 "+it[1]+"일까요?",a-b,(a-b)+it[1],a+"에서 "+b+"를 빼요.",1); }
+   return W(kkSubj(n)+" "+it[0]+" "+a+it[1]+" 중 "+b+it[1]+kkPart(it[1],"을","를")+" 친구에게 줬어요. 남은 "+it[0]+kkPart(it[0],"은","는")+" 몇 "+it[1]+"일까요?",a-b,(a-b)+it[1],a+"에서 "+b+kkNumPart(b,"을","를")+" 빼요.",1); }
 ],
 [ // 1-2
  function(){ var n=pick(KK_NAMES),it=pick(KK_ITEMS),a=ri(6,9),b=ri(11-a,9);
    return W(kkSubj(n)+" "+it[0]+" "+a+it[1]+kkPart(it[1],"을","를")+" 가지고 있고, 동생은 "+b+it[1]+kkPart(it[1],"을","를")+" 가지고 있어요. 둘을 합치면 몇 "+it[1]+"일까요?",a+b,(a+b)+it[1],"먼저 10을 만들어 더해요.",1); },
  function(){ var n=pick(KK_NAMES),a=ri(12,18),b=ri(3,9);
-   return W("교실에 학생이 "+a+"명 있어요. "+b+"명이 운동장으로 나가면 교실에는 몇 명이 남을까요?",a-b,(a-b)+"명",a+"에서 "+b+"를 빼요.",1); }
+   return W("교실에 학생이 "+a+"명 있어요. "+b+"명이 운동장으로 나가면 교실에는 몇 명이 남을까요?",a-b,(a-b)+"명",a+"에서 "+b+kkNumPart(b,"을","를")+" 빼요.",1); }
 ],
 [ // 2-1
  function(){ var n=pick(KK_NAMES),it=pick(KK_ITEMS),a=ri(25,68),b=ri(14,29);
    return W(kkSubj(n)+" "+it[0]+" "+a+it[1]+kkPart(it[1],"을","를")+" 모았어요. 오늘 "+b+it[1]+kkPart(it[1],"을","를")+" 더 모으면 모두 몇 "+it[1]+kkPart(it[1],"이","가")+" 될까요?",a+b,(a+b)+it[1],"일의 자리부터 더해요.",2); },
  function(){ var a=ri(3,9),b=ri(3,9);
-   return W("한 상자에 사과가 "+a+"개씩 들어 있어요. "+b+"상자에는 사과가 모두 몇 개 들어 있을까요?",a*b,(a*b)+"개",a+"를 "+b+"번 더한 것과 같아요.",2); }
+   return W("한 상자에 사과가 "+a+"개씩 들어 있어요. "+b+"상자에는 사과가 모두 몇 개 들어 있을까요?",a*b,(a*b)+"개",a+kkNumPart(a,"을","를")+" "+b+"번 더한 것과 같아요.",2); }
 ],
 [ // 2-2
  function(){ var n=pick(KK_NAMES),it=pick(KK_ITEMS),a=ri(34,89),b=ri(15,38),c=ri(11,29);
    return W(kkSubj(n)+" "+it[0]+" "+a+it[1]+" 중 "+b+it[1]+kkPart(it[1],"을","를")+" 동생에게 주고, "+c+it[1]+kkPart(it[1],"을","를")+" 새로 샀어요. 지금 "+it[0]+kkPart(it[0],"은","는")+" 몇 "+it[1]+"일까요?",a-b+c,(a-b+c)+it[1],"먼저 빼고, 그다음 더해요.",2); },
  function(){ var a=ri(2,9),b=ri(2,9);
-   return W("학생 "+(a*b)+"명이 한 줄에 "+a+"명씩 서면 모두 몇 줄이 될까요?",b,b+"줄",(a*b)+" 안에 "+a+"가 몇 번 들어가는지 생각해요.",2); }
+   return W("학생 "+(a*b)+"명이 한 줄에 "+a+"명씩 서면 모두 몇 줄이 될까요?",b,b+"줄",(a*b)+" 안에 "+a+kkNumPart(a,"이","가")+" 몇 번 들어가는지 생각해요.",2); }
 ],
 [ // 3-1
  function(){ var a=ri(3,9),b=ri(12,49);
-   return W("한 봉지에 사탕이 "+b+"개씩 들어 있어요. "+a+"봉지를 사면 사탕은 모두 몇 개일까요?",a*b,(a*b)+"개",b+" × "+a+"를 계산해요.",3); },
+   return W("한 봉지에 사탕이 "+b+"개씩 들어 있어요. "+a+"봉지를 사면 사탕은 모두 몇 개일까요?",a*b,(a*b)+"개",b+" × "+a+kkNumPart(a,"을","를")+" 계산해요.",3); },
  function(){ var b=ri(3,9),q=ri(6,19);
-   return W("귤 "+(b*q)+"개를 한 상자에 "+b+"개씩 담으려고 해요. 상자는 몇 개 필요할까요?",q,q+"개",(b*q)+" ÷ "+b+"를 계산해요.",3); },
+   return W("귤 "+(b*q)+"개를 한 상자에 "+b+"개씩 담으려고 해요. 상자는 몇 개 필요할까요?",q,q+"개",(b*q)+" ÷ "+b+kkNumPart(b,"을","를")+" 계산해요.",3); },
  function(){ var n=pick(KK_NAMES),a=ri(126,489),b=ri(118,396);
    return W(kkSubj(n)+" 첫날 줄넘기를 "+a+"번, 둘째 날 "+b+"번 했어요. 이틀 동안 모두 몇 번 했을까요?",a+b,(a+b)+"번","일의 자리부터 차례로 더해요.",3); }
 ],
 [ // 3-2
  function(){ var a=ri(12,39),b=ri(12,39);
-   return W("한 줄에 의자가 "+a+"개씩 "+b+"줄 놓여 있어요. 의자는 모두 몇 개일까요?",a*b,(a*b)+"개",a+" × "+b+"를 계산해요.",3); },
+   return W("한 줄에 의자가 "+a+"개씩 "+b+"줄 놓여 있어요. 의자는 모두 몇 개일까요?",a*b,(a*b)+"개",a+" × "+b+kkNumPart(b,"을","를")+" 계산해요.",3); },
  function(){ var b=ri(3,9),q=ri(24,89);
-   return W("책 "+(b*q)+"권을 책꽂이 "+b+"칸에 똑같이 나눠 꽂으면 한 칸에 몇 권씩 꽂을 수 있을까요?",q,q+"권",(b*q)+" ÷ "+b+"를 계산해요.",3); },
+   return W("책 "+(b*q)+"권을 책꽂이 "+b+"칸에 똑같이 나눠 꽂으면 한 칸에 몇 권씩 꽂을 수 있을까요?",q,q+"권",(b*q)+" ÷ "+b+kkNumPart(b,"을","를")+" 계산해요.",3); },
  function(){ var d=pick([4,5,6,8]),a=ri(1,d-1),b=ri(1,d-a);
-   return W("피자 한 판 중 동생이 "+a+"/"+d+"를 먹고, 형이 "+b+"/"+d+"를 먹었어요. 두 사람이 먹은 양은 전체의 얼마일까요?",(a+b)/d,fracStr(a+b,d),"분모는 그대로, 분자끼리 더해요.",3); }
+   return W("피자 한 판 중 동생이 "+a+"/"+d+kkNumPart(a,"을","를")+" 먹고, 형이 "+b+"/"+d+kkNumPart(b,"을","를")+" 먹었어요. 두 사람이 먹은 양은 전체의 얼마일까요?",(a+b)/d,fracStr(a+b,d),"분모는 그대로, 분자끼리 더해요.",3); }
 ],
 [ // 4-1
  function(){ var a=ri(124,489),b=ri(12,49);
-   return W("공장에서 하루에 장난감을 "+a+"개씩 만들어요. "+b+"일 동안 만들면 모두 몇 개가 될까요?",a*b,fmt(a*b)+"개",a+" × "+b+"를 계산해요.",4); },
+   return W("공장에서 하루에 장난감을 "+a+"개씩 만들어요. "+b+"일 동안 만들면 모두 몇 개가 될까요?",a*b,fmt(a*b)+"개",a+" × "+b+kkNumPart(b,"을","를")+" 계산해요.",4); },
  function(){ var b=ri(12,39),q=ri(12,49);
-   return W("연필 "+fmt(b*q)+"자루를 한 상자에 "+b+"자루씩 담으면 상자는 몇 개 필요할까요?",q,q+"개",fmt(b*q)+" ÷ "+b+"를 계산해요.",4); },
+   return W("연필 "+fmt(b*q)+"자루를 한 상자에 "+b+"자루씩 담으면 상자는 몇 개 필요할까요?",q,q+"개",fmt(b*q)+" ÷ "+b+kkNumPart(b,"을","를")+" 계산해요.",4); },
  function(){ var a=ri(35,85),b=ri(25,75);
    return W("삼각형의 두 각이 "+a+"°와 "+b+"°일 때, 나머지 한 각은 몇 도일까요?",180-a-b,(180-a-b)+"°","삼각형 세 각의 합은 180°예요.",4); }
 ],
 [ // 4-2
  function(){ var d=pick([5,6,8,10]),a=ri(1,d-2),b=ri(1,d-a-1);
-   return W("물통에 물이 가득 차 있어요. 오전에 전체의 "+a+"/"+d+"를 쓰고 오후에 "+b+"/"+d+"를 더 썼다면, 남은 물은 전체의 얼마일까요?",(d-a-b)/d,fracStr(d-a-b,d),"1에서 쓴 양을 차례로 빼요.",4); },
+   return W("물통에 물이 가득 차 있어요. 오전에 전체의 "+a+"/"+d+kkNumPart(a,"을","를")+" 쓰고 오후에 "+b+"/"+d+kkNumPart(b,"을","를")+" 더 썼다면, 남은 물은 전체의 얼마일까요?",(d-a-b)/d,fracStr(d-a-b,d),"1에서 쓴 양을 차례로 빼요.",4); },
  function(){ var b=dec(ri(12,48)/10),a=dec(b+ri(15,45)/10);
    return W("리본이 "+a+"m 있어요. 선물 포장에 "+b+"m를 쓰면 몇 m가 남을까요?",dec(a-b),dec(a-b)+"m","소수점 위치를 맞춰 빼요.",4); },
  function(){ var a=ri(3,9),b=dec(ri(12,48)/10);
-   return W("한 병에 주스가 "+b+"L씩 들어 있어요. "+a+"병에는 주스가 모두 몇 L 들어 있을까요?",dec(a*b),dec(a*b)+"L",b+" × "+a+"를 계산해요.",4); }
+   return W("한 병에 주스가 "+b+"L씩 들어 있어요. "+a+"병에는 주스가 모두 몇 L 들어 있을까요?",dec(a*b),dec(a*b)+"L",b+" × "+a+kkNumPart(a,"을","를")+" 계산해요.",4); }
 ],
 [ // 5-1
  function(){ var d1=pick([3,4,5,6]),d2=pick([4,5,6,8]),a=ri(1,d1-1),b=ri(1,d2-1),n=a*d2+b*d1,d=d1*d2;
@@ -897,7 +899,7 @@ var WP=[
 ],
 [ // 5-2
  function(){ var a=dec(ri(15,95)/10),b=ri(3,9);
-   return W("자동차가 한 시간에 "+a+"km씩 달려요. 같은 속도로 "+b+"시간 달리면 모두 몇 km를 갈 수 있을까요?",dec(a*b),dec(a*b)+"km",a+" × "+b+"를 계산해요.",5); },
+   return W("자동차가 한 시간에 "+a+"km씩 달려요. 같은 속도로 "+b+"시간 달리면 모두 몇 km를 갈 수 있을까요?",dec(a*b),dec(a*b)+"km",a+" × "+b+kkNumPart(b,"을","를")+" 계산해요.",5); },
  function(){ var m,d1,d2,s1,s2,s3;
    do{ m=ri(72,92); d1=ri(-10,10); d2=ri(-10,10); s1=m+d1; s2=m+d2; s3=m-d1-d2; }while(s1>100||s2>100||s3>100||s3<0);
    return W("세 번의 시험 점수가 "+s1+"점, "+s2+"점, "+s3+"점이에요. 세 시험의 평균은 몇 점일까요?",m,m+"점","세 점수를 모두 더한 뒤 3으로 나눠요.",5); },
@@ -963,12 +965,15 @@ function setFraction(on,focus=true){
  const a=$('ansMain');if(!a||a.readOnly)return;
  const field=a.closest('.ans-field');
  if(on&&!$('denom')){
- field.classList.add('parts');field.querySelector('label').textContent='분자와 분모';a.placeholder='분자';a.setAttribute('aria-label','분자');
- const d=document.createElement('input');d.className='ans-input';d.id='denom';d.placeholder='분모';d.autocomplete='off';d.inputMode='none';d.setAttribute('aria-label','분모');d.onfocus=()=>activeInput=d;
- field.append(d);partKey.textContent='일반';partKey.setAttribute('aria-label','한 칸 입력으로 전환');
+ field.classList.add('parts');field.querySelector('label').textContent='분자와 분모';a.placeholder='□';a.setAttribute('aria-label','분자');
+ const d=document.createElement('input');d.className='ans-input';d.id='denom';d.placeholder='□';d.autocomplete='off';d.inputMode='none';d.setAttribute('aria-label','분모');d.onfocus=()=>activeInput=d;
+ /* kk-frac-labels 2026-12-27: 분자(위)/분모(아래) 라벨을 칸 옆에 항상 표시 */
+ const ln=document.createElement('span');ln.className='frac-lab frac-lab-num';ln.textContent='분자';
+ const ld=document.createElement('span');ld.className='frac-lab frac-lab-den';ld.textContent='분모';
+ field.append(ln,d,ld);partKey.textContent='일반';partKey.setAttribute('aria-label','한 칸 입력으로 전환');
  if(focus)(a.value?d:a).focus({preventScroll:true})
  }else if(!on){
- $('denom')?.remove();field.classList.remove('parts');field.querySelector('label').textContent='정답';a.placeholder='?';a.removeAttribute('aria-label');partKey.textContent='분수';partKey.setAttribute('aria-label','분수 입력');if(focus)a.focus({preventScroll:true})
+ $('denom')?.remove();field.querySelectorAll('.frac-lab').forEach(el=>el.remove());field.classList.remove('parts');field.querySelector('label').textContent='정답';a.placeholder='?';a.removeAttribute('aria-label');partKey.textContent='분수';partKey.setAttribute('aria-label','분수 입력');if(focus)a.focus({preventScroll:true})
  }
 }
 document.addEventListener('keydown',e=>{

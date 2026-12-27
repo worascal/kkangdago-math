@@ -580,3 +580,11 @@ html[data-kk-theme="dark"] .nick-card input{background:#141b2c;color:var(--ink);
 html[data-kk-theme="dark"] .nick-grades button{background:#141b2c;color:var(--ink);border-color:var(--line)}
 html[data-kk-theme="dark"] .nick-grades button.sel{background:#24365e;color:#a9c6ff}
 html[data-kk-theme="dark"] .nick-btns button{background:#2a3a63;color:#eef2fb}
+/* kk-frac-labels 2026-12-27: 분수 입력 — 왼쪽 라벨 열 + 오른쪽 입력 열, 막대는 입력 열에만 */
+.ans-field.parts{grid-template-columns:36px 1fr;align-items:center;column-gap:8px}
+.ans-field.parts .frac-lab{font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap}
+.ans-field.parts .frac-lab-num{grid-row:1;grid-column:1}
+.ans-field.parts #ansMain{grid-row:1;grid-column:2}
+.ans-field.parts .frac-lab-den{grid-row:2;grid-column:1}
+.ans-field.parts #denom{grid-row:2;grid-column:2}
+.ans-field.parts:after{left:40px;right:-4px}
