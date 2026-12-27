@@ -500,7 +500,7 @@ function askNickname(manual,context){
   if(document.getElementById("nickModal")) return;
   var wrap=document.createElement("div");
   wrap.id="nickModal"; wrap.className="nick-modal";
-  wrap.innerHTML='<div class="nick-card"><div class="nick-title">닉네임을 정해주세요</div>'+
+  wrap.innerHTML='<div class="nick-card"><div class="nick-title">닉네임을 정해주세요</div><p class="kk-privacy-notice" style="margin:8px 0 12px;color:#555;font-size:14px;line-height:1.5">닉네임·학년·점수는 서버에 저장돼 순위표에 보여요. 실명은 쓰지 마세요. 보호자와 함께 정해주세요. 정하지 않으면 브라우저에만 저장돼요.</p>'+
     '<p>순위에 이 이름이 떠요. 로그인 없이 한 번만 정하면 돼요.</p>'+
     '<input id="nickInput" maxlength="12" autocomplete="off" />'+
     '<div class="nick-grade-label">내 학년</div><div class="nick-grades" id="nickGrades">'+
