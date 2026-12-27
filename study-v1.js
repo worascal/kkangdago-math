@@ -246,7 +246,7 @@ function startLevel(id,unit){
     b.classList.toggle("sel",parseInt(b.getAttribute("data-sec"),10)===state.timeLimit);
   });
   state.score=0; state.streak=0; state.correct=0; state.total=0; state.bestStreak=0;
-  state.bestKey="kk-best-math-"+id+"-"+(unit?unit.name:"");
+  state.bestKey="kk-best100-math-"+id+"-"+(unit?unit.name:"");
   try{ state.bestScore=Number(localStorage.getItem(state.bestKey))||0; }catch(e){ state.bestScore=0; }
   $("home").style.display="none";
   $("game").classList.add("on");
@@ -262,7 +262,7 @@ function startLevel(id,unit){
 }
 
 function recordBest(){
-  if(state.score>state.bestScore){
+  if(state.total>=10&&state.score>state.bestScore){
     state.bestScore=state.score;
     try{ localStorage.setItem(state.bestKey,String(state.bestScore)); }catch(e){}
     maybeSubmitScore();
@@ -350,7 +350,7 @@ function fetchTop(){
   var key=kkTopKeyFor(), levelId=state.level.id, unitName=kkUnitName();
   var base="subject=eq."+KK_SUBJECT+"&level=eq."+encodeURIComponent(state.level.id)
     +"&unit=eq."+encodeURIComponent(kkUnitName())+kkGradeFilterFor(state.level);
-  return sbFetch("scores?select=nickname,score&"+base+"&order=score.desc&limit=1")
+  return sbFetch("scores?select=nickname,score&"+base+"&score=lte.100&updated_at=gte.2026-12-27&order=score.desc,streak.desc,updated_at.asc&limit=1")
     .then(function(r){ return r.ok?r.json():Promise.reject(new Error("top")); })
     .then(function(rows){
       if(kkTopKeyFor()!==key) return;
@@ -363,7 +363,7 @@ function fetchTop(){
     .catch(function(){ if(kkTopKeyFor()===key){ kkTop={error:true}; kkTopKey=key; renderBanner(); } });
 }
 function kkMyBestFor(levelId,unitName){
-  var k=(KK_SUBJECT==="math"?"kk-best-math-":"kk-best-"+KK_SUBJECT+"-")+levelId+"-"+unitName;
+  var k=(KK_SUBJECT==="math"?"kk-best100-math-":"kk-best100-"+KK_SUBJECT+"-")+levelId+"-"+unitName;
   try{ return Number(localStorage.getItem(k))||0; }catch(e){ return 0; }
 }
 function kkPaintUnitRanks(){
@@ -400,7 +400,7 @@ function kkLoadUnitTops(){
   var gen=++kkUnitTopsGen;
   LEVELS.forEach(function(lv){
     var base="subject=eq."+KK_SUBJECT+"&level=eq."+encodeURIComponent(lv.id)+kkGradeFilterFor(lv);
-    sbFetch("scores?select=unit,nickname,score&"+base+"&order=score.desc&limit=100")
+    sbFetch("scores?select=unit,nickname,score&"+base+"&score=lte.100&updated_at=gte.2026-12-27&order=score.desc,streak.desc&limit=100")
       .then(function(r){ return r.ok?r.json():[]; })
       .then(function(rows){
         if(gen!==kkUnitTopsGen) return;
@@ -432,20 +432,20 @@ function kkLoadUnitTops(){
 function renderBanner(){
   var banner=$("bestBanner"); if(!banner) return;
   var best=Math.max(state.bestScore,state.score);
-  var line1="🏆 내 최고점수 <b>"+fmt(best)+"점</b>";var rankLine="";
+  var line1=best>0?"🏆 내 최고점수 <b>"+fmt(best)+"점</b>":"🏆 내 최고점수 기록 없음";var rankLine="";
   var line2="";
   if(kkPractice()){
-    line2=kkGrade()>state.level.grade?"연습 모드예요. 순위는 자기 학년 단원에서만 올라가요":"도전 모드예요. 점수는 1.2배지만 순위는 자기 학년 단원에서만 올라가요";
+    line2=kkGrade()>state.level.grade?"연습 모드예요. 순위는 자기 학년 단원에서만 올라가요":"도전 모드예요. 점수는 같고 코인 보너스가 붙어요. 순위는 자기 학년 단원에서만 올라가요";
   }else if(state.rank && state.rankKey===kkRankKey()){
     rankLine="🎖️ <b>"+state.rank.rank+"위</b> / 전체 "+fmt(Math.max(state.rank.total,state.rank.rank))+"명";
     if(state.rank.nextScore!=null)
-      line2="⬆️ "+(state.rank.rank-1)+"위 "+kkEsc(state.rank.nextName)+"("+fmt(state.rank.nextScore)+"점)까지 <b>"+fmt(state.rank.nextScore-state.bestScore+1)+"점</b> 남았어요";
+      line2="⬆️ "+(state.rank.rank-1)+"위 "+kkEsc(state.rank.nextName)+"("+fmt(state.rank.nextScore)+"점)까지 <b>"+fmt(state.rank.nextScore-state.bestScore+10)+"점</b> 남았어요";
     else if(state.rank.total>1) line2="👑 현재 1등이에요. 기록을 지켜보세요!";
     else line2="👑 이 단원 첫 기록이에요!";
   }else if(!kkNickname()){
     line2='<button type="button" class="rank-btn" onclick="askNickname(true)">닉네임 정하고 내 순위 보기</button>';
   }else if(state.bestScore<=0){
-    line2="기록을 세우면 순위가 떠요";
+    line2="";
   }else{
     line2="순위 불러오는 중…";
   }
@@ -457,9 +457,9 @@ function fetchRank(){
   var key=kkRankKey();
   var base="subject=eq."+KK_SUBJECT+"&level=eq."+encodeURIComponent(state.level.id)+"&unit=eq."+encodeURIComponent(state.level.topics)+"&player_grade=eq."+state.level.grade;
   return Promise.all([
-    sbCount(base+"&score=gt."+state.bestScore),
+    sbCount(base+"&score=lte.100&updated_at=gte.2026-12-27&score=gt."+state.bestScore),
     sbCount(base),
-    sbFetch("scores?select=nickname,score&"+base+"&score=gt."+state.bestScore+"&order=score.asc&limit=1")
+    sbFetch("scores?select=nickname,score&"+base+"&score=lte.100&updated_at=gte.2026-12-27&score=gt."+state.bestScore+"&order=score.asc&limit=1")
       .then(function(r){ return r.ok?r.json():[]; })
   ]).then(function(res){
     if(kkRankKey()!==key) return;
@@ -567,10 +567,10 @@ function goHome(fromHistory){
 function updateStats(){
   $("scoreV").textContent=fmt(state.score);
   renderBanner();
-  $("streakV").textContent=state.streak;
+  $("streakV").textContent=state.total;
   $("correctV").textContent=state.correct;
   var dots="";
-  for(var i=0;i<10;i++) dots+='<i class="'+(i<state.streak?"fill":"")+'"></i>';
+  for(var i=0;i<10;i++) dots+='<i class="'+(i<state.total?"fill":"")+'"></i>';
   $("streakDots").innerHTML=dots;
 }
 function nextProblem(){
@@ -688,43 +688,37 @@ function nudge(msg){
 function onCorrect(){
   state.correct++;
   state.streak++;
-  if(window.kkCoinEarn)window.kkCoinEarn(1+(state.streak%3===0?2:0)+(state.streak>=10?10:0));
+  if(window.kkCoinEarn)window.kkCoinEarn(1+(state.streak%3===0?2:0)+(state.total>=10&&state.correct>=10?10:0));
   state.bestStreak=Math.max(state.bestStreak,state.streak);
-  var ratio=state.timeLimit===0?0:Math.max(0,Math.min(1,(state.deadline-Date.now())/((state.effLimit||state.timeLimit)*1000)));
-  var speedBonus=Math.round(900*ratio*ratio);
-  var streakBonus=(state.streak-1)*10;
-  var gained=100+speedBonus+streakBonus;
-  var extra="";
-  if(state.streak%3===0 && state.streak<10){ gained+=50; extra=" 3연속 홈런 보너스 +50점!"; }
+  var gained=10; var extra=state.streak%3===0?" 3연속 보너스 코인 +2개!":"";
   var mult=(state.current&&state.current.mult)||1;
   var challenge=!!(kkGrade()&&state.level&&kkGrade()<state.level.grade);
   if(challenge) mult=mult*1.2;
-  if(mult!==1){ gained=Math.round(gained*mult); extra+=" "+(challenge?"위 학년 도전 보너스":"심화 문제")+" "+(Math.round(mult*100)/100)+"배 점수!"; }
+  if(mult!==1){ if(window.kkCoinEarn)window.kkCoinEarn(1); extra+=" "+(challenge?"위 학년 도전":"심화 문제")+" 보너스 코인 +1개!"; }
   state.score+=gained;
   updateStats();
   soundGood();
   var card=$("qCard"); card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
   var praise=pick(["정답이에요!","맞혔어요!","완벽해요!","그렇죠!","멋져요!"]);
-  $("fbMsg").textContent=praise+" +"+gained+"점 (기본 100 + 속도 보너스 "+speedBonus+(streakBonus?" + 연속 "+streakBonus:"")+")";
+  $("fbMsg").textContent=praise+" +10점 · 지금 "+state.score+"점 / 100점";
   $("fbMsg").className="msg good";
-  $("fbDetail").innerHTML=state.streak>=10?"줴줴이야~ 10문제 연속 성공!":("연속 <b>"+state.streak+"문제</b>째 맞히는 중이에요."+extra);
+  $("fbDetail").innerHTML=state.total>=10?"10문제 완료!":("연속 <b>"+state.streak+"문제</b>째 맞히는 중이에요."+extra);
   $("hintBtn").style.display="none"; $("hintText").textContent="";
-  if(state.streak>=10){ setTimeout(celebrate,700); }
+  if(state.total>=10){ setTimeout(celebrate,700); }
   else setTimeout(nextProblem,1100);
 }
 function onWrong(timeout){
-  var runScore=state.score, isBest=recordBest();
-  state.streak=0; state.score=0; state.correct=0;
+  state.streak=0;
   updateStats();
   soundBad();
   var card=$("qCard"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
   $("fbMsg").textContent=(timeout?"시간이 다 됐어요":"아쉬워요")+" L을 가져가~~ 줴줴이야~";
   $("fbMsg").className="msg bad";
-  $("fbDetail").innerHTML="정답은 <b>"+state.current.display+"</b>이에요. 이번 도전 <b>"+fmt(runScore)+"점</b>"+(isBest&&runScore>0?" 최고 기록이에요!":" (최고 "+fmt(state.bestScore)+"점)")+" 점수는 0점부터 다시 시작해요."+
+  $("fbDetail").innerHTML="정답은 <b>"+state.current.display+"</b>이에요. 지금 <b>"+state.score+"점</b> · "+state.total+" / 10문제예요."+
     (state.current.hint?"<br />"+state.current.hint:"");
   $("hintBtn").style.display="none"; $("hintText").textContent="";
-  $("fbAction").innerHTML='<button type="button" class="next-btn" id="nextBtn">다음 문제 →</button>';
-  $("nextBtn").addEventListener("click",nextProblem);
+  $("fbAction").innerHTML='<button type="button" class="next-btn" id="nextBtn">'+(state.total>=10?"결과 보기":"다음 문제 →")+'</button>';
+  $("nextBtn").addEventListener("click",function(){if(state.total>=10)celebrate();else nextProblem();});
   $("nextBtn").focus();
 }
 function onTimeout(){
@@ -736,7 +730,7 @@ function onTimeout(){
 function celebrate(){
   soundWin();
   var isBest=recordBest(); updateStats();
-  $("celebText").innerHTML='<span class="meme-big">줴줴이야~</span>'+state.level.id+" 단계에서 10문제를 연속으로 맞혔어요.<br />이번 도전 점수는 <b>"+fmt(state.score)+"점</b>"+(isBest?" 최고 기록이에요!":" (최고 "+fmt(state.bestScore)+"점)이에요.");
+  $("celebText").innerHTML=(state.correct>=10?'<span class="meme-big">줴줴이야~</span>':'')+state.level.id+" 단계 10문제 중 <b>"+state.correct+"문제</b> 맞혔어요.<br />점수는 <b>"+state.score+"점</b> / 100점"+(isBest?" 최고 기록이에요!":" (최고 "+state.bestScore+"점)이에요.");
   $("overlay").classList.add("on");
   var colors=["#ff6b5e","#ffc93c","#2ec4a6","#3a86ff","#e5488c"];
   for(var i=0;i<60;i++){
@@ -781,7 +775,7 @@ $("backBtn").addEventListener("click",goHome);
 $("changeBtn").addEventListener("click",goHome);
 $("againBtn").addEventListener("click",function(){
   $("overlay").classList.remove("on");
-  state.streak=0; state.score=0; state.correct=0; updateStats(); nextProblem();
+  state.streak=0; state.score=0; state.correct=0; state.total=0; updateStats(); nextProblem();
 });
 $("hintBtn").addEventListener("click",function(){
   $("hintText").textContent=state.current&&state.current.hint?state.current.hint:"천천히 한 단계씩 계산해보세요.";
@@ -1022,3 +1016,5 @@ window.addEventListener("popstate",function(e){
   try{ asked=sessionStorage.getItem("kk-nick-asked-home")==="1"; }catch(e){}
   if(!asked) setTimeout(function(){ if(!$("game").classList.contains("on")) askNickname(false,"home"); },600);
 })();
+
+/* kk-score100 2026-12-27 */
