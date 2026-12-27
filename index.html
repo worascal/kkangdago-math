@@ -153,7 +153,7 @@
 
 
 <footer><a href="/">깡다고 수학</a> · <a href="https://www.kkangdago.com/">전체 과목</a> · <a href="/privacy.html">개인정보처리방침</a></footer>
-<script src="/study-v1.js?v=coin-20261227a"></script>
+<script src="/study-v1.js?v=qfix-20261227b"></script>
 <!-- 깡코인 적립 (2026-12-27) -->
 <style>
 .kk-coin-chip{display:inline-flex;align-items:center;gap:4px;background:#fff3cf;color:#8a5a00;border-radius:40px;padding:3px 12px;font-size:14px;font-weight:800}
@@ -217,8 +217,8 @@ function render(){
   card.querySelector(".coin-bar i").style.width=pct+"%";
   var left=Math.max(0,g.coins-b),week=weekEarned();
   card.querySelector(".coin-goal").innerHTML=(left>0
-    ?"목표 <b>"+fmt(g.coins)+"개</b>까지 <b>"+fmt(left)+"개</b> 남았어요 ("+pct+"%) · 다 모으면 용돈 "+fmt(g.won)+"원!"
-    :"🎉 목표 <b>"+fmt(g.coins)+"개</b> 달성! 부모님께 용돈 "+fmt(g.won)+"원 받으러 가요!")
+    ?"목표 <b>"+fmt(g.coins)+"개</b>까지 <b>"+fmt(left)+"개</b> 남았어요 ("+pct+"%)"
+    :"🎉 목표 <b>"+fmt(g.coins)+"개</b> 달성! 축하해요!")
     +"<br>이번 주 "+fmt(week)+"개 모았어요"+(week>=WEEK_GOAL?" · 🏅 주간 목표 달성!":" (주간 목표 "+fmt(WEEK_GOAL)+"개)");
 }
 var syncTimer=null;
@@ -257,18 +257,17 @@ function openSettings(){
   var g=goal();
   var m=document.createElement("div");m.className="coin-modal";
   m.innerHTML='<div class="coin-box"><h3>🪙 깡코인 부모 설정</h3>'
-    +'<p style="margin:0;color:#6b7889;font-weight:600;font-size:14px">목표를 정해두면 아이가 진행바를 보면서 모아요. 실제 용돈은 부모님과 약속해서 주는 거예요.</p>'
+    +'<p style="margin:0;color:#6b7889;font-weight:600;font-size:14px">목표를 정해두면 아이가 진행바를 보면서 모아요.</p>'
     +'<label>목표 코인 (개)<input type="number" id="coinGoalCoins" min="10" step="10" value="'+g.coins+'"></label>'
-    +'<label>다 모으면 용돈 (원)<input type="number" id="coinGoalWon" min="0" step="100" value="'+g.won+'"></label>'
     +'<button type="button" class="coin-save" id="coinSave">저장하기</button>'
-    +(bal()>=g.coins?'<button type="button" class="coin-exchange" id="coinExchange">용돈 줬어요 · 코인 '+fmt(g.coins)+'개 차감</button>':"")
+    +(bal()>=g.coins?'<button type="button" class="coin-exchange" id="coinExchange">목표 교환 · 코인 '+fmt(g.coins)+'개 차감</button>':"")
     +'<button type="button" class="coin-cancel" id="coinCancel">닫기</button></div>';
   document.body.appendChild(m);
   m.querySelector("#coinCancel").onclick=function(){m.remove();};
   m.addEventListener("click",function(e){if(e.target===m)m.remove();});
   m.querySelector("#coinSave").onclick=function(){
     var c=Math.max(10,parseInt(m.querySelector("#coinGoalCoins").value,10)||1000);
-    var w=Math.max(0,parseInt(m.querySelector("#coinGoalWon").value,10)||0);
+    var w=g.won;
     storeSet("kk-coin-goal",c+":"+w);render();m.remove();toast("🪙 목표를 정했어요!");
   };
   var ex=m.querySelector("#coinExchange");
