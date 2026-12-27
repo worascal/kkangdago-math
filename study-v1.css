@@ -491,3 +491,8 @@ thead tr:first-child th:first-child{background:var(--accent);color:#fff}
 
 /* 유행어 결과 멘트 (텍스트 전용) */
 .meme-big{display:block;font-family:"Jua",sans-serif;font-size:clamp(46px,13vw,68px);line-height:1.15;color:var(--accent,#144dda);margin:2px 0 10px;word-break:keep-all}
+
+/* 퀴즈 스크롤 잠금 (2026-12-27): 게임 중 배경 고정, 긴 문제만 게임 안에서 스크롤 */
+html.kk-scroll-lock,body.kk-scroll-lock{overflow:hidden;overscroll-behavior:none}
+body.kk-scroll-lock #game.on{max-height:calc(100vh - 116px);max-height:calc(100dvh - 116px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:12px}
+@media(max-width:720px){body.kk-scroll-lock #game.on{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px)}}
