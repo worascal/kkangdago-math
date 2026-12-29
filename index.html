@@ -421,5 +421,48 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }).observe(document.body,{childList:true});
 })();
 </script>
+
+<script>
+/* kk-grade-focus: 진입 시 본인 학년 행으로 스크롤 */
+(function(){
+  function readGrade(){
+    var v="";
+    try{
+      var m=document.cookie.match(/(?:^|;\s*)kk-grade=([^;]*)/);
+      if(m) v=decodeURIComponent(m[1]);
+    }catch(e){}
+    if(!v){ try{ v=localStorage.getItem("kk-grade")||""; }catch(e){} }
+    var g=parseInt(v,10);
+    return (g>=1&&g<=6)?g:0; /* 성인(7)·미설정은 포커싱 없음 */
+  }
+  var grade=readGrade();
+  if(!grade) return;
+  if(location.hash) return; /* 게임/안내 앵커로 들어온 경우 건드리지 않음 */
+  var done=false, tries=0;
+  function focus(){
+    if(done) return;
+    if(window.scrollY>80){ done=true; return; } /* 이미 스크롤했으면 방해 안 함 */
+    var rows=document.querySelectorAll('#levels th[scope="row"]');
+    for(var i=0;i<rows.length;i++){
+      if(rows[i].textContent.trim()===grade+"학년"){
+        done=true;
+        var tr=rows[i].closest("tr")||rows[i];
+        tr.classList.add("kk-grade-focus-row");
+        var y=tr.getBoundingClientRect().top+window.scrollY-72;
+        window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
+        setTimeout(function(){ tr.classList.remove("kk-grade-focus-row"); },2600);
+        return;
+      }
+    }
+    if(++tries<40) setTimeout(focus,100); /* 코딩·과학은 JS 렌더 대기 */
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(focus,250); });
+  else setTimeout(focus,250);
+})();
+</script>
+<style>
+.kk-grade-focus-row>th,.kk-grade-focus-row>td{background:#fff3c4!important;transition:background .6s}
+</style>
+
 </body>
 </html>
