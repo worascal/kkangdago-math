@@ -1,3 +1,4 @@
+/*kk-coin-below-grade*/
 /*kk-coin-subject-half*/
 
 "use strict";
@@ -436,7 +437,7 @@ function renderBanner(){
   var line1=best>0?"🏆 내 최고점수 <b>"+fmt(best)+"점</b>":"🏆 내 최고점수 기록 없음";var rankLine="";
   var line2="";
   if(kkPractice()){
-    line2=kkGrade()>state.level.grade?"연습 모드예요. 순위는 자기 학년 단원에서만 올라가요":"도전 모드예요. 점수는 같고 코인 보너스가 붙어요. 순위는 자기 학년 단원에서만 올라가요";
+    line2=kkGrade()>state.level.grade?"연습 모드예요. 코인은 절반만 쌓이고, 순위는 자기 학년 단원에서만 올라가요":"도전 모드예요. 점수는 같고 코인 보너스가 붙어요. 순위는 자기 학년 단원에서만 올라가요";
   }else if(state.rank && state.rankKey===kkRankKey()){
     rankLine="🎖️ <b>"+state.rank.rank+"위</b> / 전체 "+fmt(Math.max(state.rank.total,state.rank.rank))+"명";
     if(state.rank.nextScore!=null)
@@ -581,7 +582,7 @@ function nextProblem(){
   state.current=p;
   state.locked=false;
   $("qLabel").textContent=p.label;
-  $("qText").textContent=p.text;
+  $("qText").textContent=(p.label==="문장제 심화")?p.text.replace(/\. /g,".\n"):p.text;/*kk-math-sentence-lines*/
   $("qText").className="q-text"+(p.text.length>95?" xxlong":p.text.length>55?" xlong":p.text.length>26?" long":"");
   $("qSub").textContent=p.sub||"";
   $("fbMsg").textContent=""; $("fbMsg").className="msg";
