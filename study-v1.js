@@ -1,3 +1,4 @@
+/*kk-coin-subject-half*/
 
 "use strict";
 /* ================= helpers ================= */
@@ -585,7 +586,7 @@ function nextProblem(){
   $("qSub").textContent=p.sub||"";
   $("fbMsg").textContent=""; $("fbMsg").className="msg";
   $("fbDetail").innerHTML=""; $("fbAction").innerHTML="";
-  $("hintText").textContent=""; $("hintBtn").style.display="";
+  $("hintText").textContent=""; state.hintUsed=false; $("hintBtn").style.display="";
   renderAnswerInputs(p);
   startTimer();
   var first=document.querySelector(".ans-input");
@@ -690,17 +691,17 @@ function onCorrect(){
   state.streak++;
   if(window.kkCoinEarn)window.kkCoinEarn(1+(state.streak%3===0?2:0)+(state.total>=10&&state.correct>=10?10:0));
   state.bestStreak=Math.max(state.bestStreak,state.streak);
-  var ratio=state.timeLimit===0?0:Math.max(0,Math.min(1,(state.deadline-Date.now())/((state.effLimit||state.timeLimit)*1000)));var speedBonus=Math.round(900*ratio*ratio);var streakBonus=(state.streak-1)*10;var gained=100+speedBonus+streakBonus;/*kk-bigscore*/ var extra=state.streak%3===0?" 3연속 보너스 코인 +2개!":"";if(state.streak%3===0&&state.streak<10){gained+=50;extra+=" 3연속 보너스 +50점!";}
+  var ratio=state.timeLimit===0?0:Math.max(0,Math.min(1,(state.deadline-Date.now())/((state.effLimit||state.timeLimit)*1000)));var speedBonus=Math.round(900*ratio*ratio);var streakBonus=(state.streak-1)*10;var gained=100+speedBonus+streakBonus;/*kk-bigscore*/ var extra=state.streak%3===0?" 3연속 보너스 코인!":"";if(state.streak%3===0&&state.streak<10){gained+=50;extra+=" 3연속 보너스 +50점!";}
   var mult=(state.current&&state.current.mult)||1;
   var challenge=!!(kkGrade()&&state.level&&kkGrade()<state.level.grade);
   if(challenge) mult=mult*1.2;
   if(mult!==1){ gained=Math.round(gained*mult); extra+=" "+(challenge?"위 학년 도전 보너스":"심화 문제")+" "+(Math.round(mult*100)/100)+"배 점수!"; }
-  state.score+=gained;
+  if(state.hintUsed){gained=Math.round(gained/2);extra+=" 힌트 사용으로 득점 1/2!";}/*kk-hint-half*/state.score+=gained;
   updateStats();
   soundGood();
   var card=$("qCard"); card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
   var praise=pick(["정답이에요!","맞혔어요!","완벽해요!","그렇죠!","멋져요!"]);
-  $("fbMsg").textContent=praise+" +"+gained+"점 (기본 100 + 속도 보너스 "+speedBonus+(streakBonus?" + 연속 "+streakBonus:"")+") · 지금 "+state.score+"점";
+  $("fbMsg").textContent=praise+" +"+gained+"점 (기본 100 + 속도 보너스 "+speedBonus+(streakBonus?" + 연속 "+streakBonus:"")+")"+(state.hintUsed?" · 힌트 득점 1/2":"")+" · 지금 "+state.score+"점";
   $("fbMsg").className="msg good";
   $("fbDetail").innerHTML=state.total>=10?"10문제 완료!":("연속 <b>"+state.streak+"문제</b>째 맞히는 중이에요."+extra);
   $("hintBtn").style.display="none"; $("hintText").textContent="";
@@ -777,7 +778,7 @@ $("againBtn").addEventListener("click",function(){
   $("overlay").classList.remove("on");
   state.streak=0; state.score=0; state.correct=0; state.total=0; updateStats(); nextProblem();
 });
-$("hintBtn").addEventListener("click",function(){
+$("hintBtn").addEventListener("click",function(){state.hintUsed=true;
   $("hintText").textContent=state.current&&state.current.hint?state.current.hint:"천천히 한 단계씩 계산해보세요.";
 });
 $("soundBtn").addEventListener("click",function(){
