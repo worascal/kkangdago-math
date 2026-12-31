@@ -122,6 +122,168 @@
 html{background:#fffaf1}
 body{background-color:#fffaf1}
 </style>
+<script>
+/* kk-guardian-consent 2026-12-31: 만 14세 미만(학년 1~6) 서버 저장은 보호자 이메일 동의 확인 후에만.
+   동의 전에는 Supabase 쓰기/본인 기록 조회를 막아 브라우저(로컬) 저장만으로 이용하게 한다.
+   동의 확인: 보호자 이메일로 Supabase Auth 확인 메일 발송 -> 보호자가 링크 클릭 -> consent.html이
+   토큰을 검증하고 동의 기록(scores daily/consent/보호자동의)을 남기며 동의 쿠키를 심는다.
+   성인(학년 7 자기신고)은 본인 동의로 보고 서버 저장을 허용한다. */
+(function(){
+"use strict";
+if(window.__kkGuardianConsent)return;window.__kkGuardianConsent=1;
+var SB_URL="https://ustqxqhdnwtqioljobyd.supabase.co";
+var SB_KEY="sb_publishable_fVwg5dmS-RJJRJQopPrhaw_3BfN6hRn";
+var CONSENT_PAGE="https://www.kkangdago.com/consent.html";
+var origFetch=window.fetch?window.fetch.bind(window):null;
+function cookieGet(name){var m=document.cookie.match(new RegExp("(?:^|; )"+name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"=([^;]*)"));return m?decodeURIComponent(m[1]):"";}
+function storeGet(k){var v=cookieGet(k);if(v)return v;try{return localStorage.getItem(k)||"";}catch(e){return "";}}
+function storeSet(k,v){try{localStorage.setItem(k,v);}catch(e){}try{document.cookie=k+"="+encodeURIComponent(v)+"; Domain=.kkangdago.com; Path=/; Max-Age=31536000; SameSite=Lax";}catch(e){}}
+function grade(){var g=parseInt(storeGet("kk-grade"),10);return (g>=1&&g<=7)?g:0;}
+function nickname(){return storeGet("kk-nickname");}
+function deviceId(){return storeGet("kk-device-id");}
+function consented(){return storeGet("kk-guardian-consent")==="1";}
+function needsConsent(){var g=grade();return !consented()&&g!==7;}
+function fakeOk(){return Promise.resolve(new Response("[]",{status:200,headers:{"Content-Type":"application/json","Content-Range":"*/0"}}));}
+function adultBody(url,body){
+  try{
+    var data=typeof body==="string"?JSON.parse(body):null;if(!data)return false;
+    var rows=Array.isArray(data)?data:[data];
+    if(url.indexOf("/profiles")>=0)return rows.every(function(r){return r&&r.grade===7;});
+    if(grade()!==7)return false;
+    return rows.every(function(r){return r&&(r.player_grade===7||r.grade===7);});
+  }catch(e){return false;}
+}
+if(origFetch){
+  window.fetch=function(input,opts){
+    try{
+      var url=typeof input==="string"?input:(input&&input.url)||"";
+      var method=((opts&&opts.method)||(input&&input.method)||"GET").toUpperCase();
+      if(url.indexOf(SB_URL+"/rest/v1/")===0&&needsConsent()){
+        var isConsentCheck=url.indexOf("level=eq.consent")>=0;
+        if(method!=="GET"&&method!=="HEAD"){
+          if(!adultBody(url,opts&&opts.body))return fakeOk();
+        }else if(!isConsentCheck&&(url.indexOf("device_id=eq.")>=0||url.indexOf("nickname=eq.")>=0)){
+          return fakeOk();
+        }
+      }
+    }catch(e){}
+    return origFetch(input,opts);
+  };
+}
+function markConsented(){storeSet("kk-guardian-consent","1");hideBanner();}
+function checkConsent(){
+  if(consented()||!deviceId()||!origFetch)return Promise.resolve(consented());
+  var q=SB_URL+"/rest/v1/scores?select=level&subject=eq.daily&level=eq.consent&unit=eq."+encodeURIComponent("보호자동의")+"&device_id=eq."+encodeURIComponent(deviceId());
+  return origFetch(q,{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}})
+    .then(function(r){return r.ok?r.json():[];})
+    .then(function(rows){if(rows&&rows.length){markConsented();return true;}return false;})
+    .catch(function(){return false;});
+}
+var pollTimer=null;
+function startPolling(statusEl){
+  var tries=0;clearInterval(pollTimer);
+  pollTimer=setInterval(function(){
+    tries++;
+    checkConsent().then(function(ok){
+      if(ok){clearInterval(pollTimer);if(statusEl)statusEl.textContent="보호자 동의가 확인됐어요. 이제 기록이 서버에 저장돼요.";}
+      else if(tries>=60)clearInterval(pollTimer);
+    });
+  },10000);
+}
+function consentBox(){
+  var box=document.createElement("div");
+  box.className="kk-guardian-box";
+  box.style.cssText="margin:12px 0;padding:12px;border:1px solid #f0d48a;border-radius:12px;background:#fff8e6;text-align:left;font-size:14px;line-height:1.55;color:#444";
+  if(consented()){
+    box.innerHTML="<b>보호자 동의 완료</b><br>기록이 서버에 저장돼 순위표에 보여요.";
+    return box;
+  }
+  box.innerHTML=
+    "<b>보호자 동의 (만 14세 미만)</b><br>"+
+    "닉네임·학년·점수·코인 기록을 서버에 저장해 순위표에 보이려면 보호자 동의가 필요해요. 동의 전에는 기록이 이 기기(브라우저)에만 저장돼요. 동의 기록(보호자 이름·이메일·동의 일시)은 삭제 요청 시까지 보관해요. 동의하지 않아도 게임은 그대로 할 수 있어요."+
+    '<input class="kk-g-name" maxlength="30" placeholder="보호자 이름" autocomplete="name" style="display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:15px">'+
+    '<input class="kk-g-email" type="email" maxlength="80" placeholder="보호자 이메일" autocomplete="email" style="display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:15px">'+
+    '<button type="button" class="kk-g-send" style="display:block;width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:#ffb703;color:#3a2a00;font-weight:800;font-size:15px;cursor:pointer">보호자 이메일로 동의 메일 보내기</button>'+
+    '<div class="kk-g-status" style="margin-top:8px;font-size:13px;color:#666"></div>';
+  var btn=box.querySelector(".kk-g-send"),status=box.querySelector(".kk-g-status");
+  btn.onclick=function(){
+    var name=box.querySelector(".kk-g-name").value.trim();
+    var email=box.querySelector(".kk-g-email").value.trim();
+    if(!name){status.textContent="보호자 이름을 입력해주세요.";return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="보호자 이메일을 확인해주세요.";return;}
+    btn.disabled=true;status.textContent="동의 메일을 보내는 중이에요…";
+    origFetch(SB_URL+"/auth/v1/otp?redirect_to="+encodeURIComponent(CONSENT_PAGE),{
+      method:"POST",
+      headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({email:email,create_user:true,data:{
+        kk_consent:"guardian",consent_version:"2026-12-31",
+        guardian_name:name,device_id:deviceId(),nickname:nickname(),grade:grade(),
+        requested_at:new Date().toISOString()
+      }})
+    }).then(function(r){
+      if(r.ok){
+        status.textContent="보호자 이메일로 동의 메일을 보냈어요. 보호자가 메일의 링크를 누르면 동의가 완료돼요. (스팸함도 확인해주세요)";
+        startPolling(status);
+      }else if(r.status===429){
+        status.textContent="메일 발송이 몰려 잠시 막혔어요. 한 시간쯤 뒤에 다시 시도해주세요. 그전까지는 기록이 이 기기에만 저장돼요.";
+        btn.disabled=false;
+      }else{
+        status.textContent="메일을 보내지 못했어요. 이메일을 확인하고 다시 시도해주세요.";
+        btn.disabled=false;
+      }
+    }).catch(function(){status.textContent="연결이 안 돼요. 잠시 뒤 다시 시도해주세요.";btn.disabled=false;});
+  };
+  return box;
+}
+function openConsentModal(){
+  if(document.getElementById("kkGuardianModal"))return;
+  var wrap=document.createElement("div");wrap.id="kkGuardianModal";
+  wrap.style.cssText="position:fixed;inset:0;background:rgba(20,25,40,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box";
+  var card=document.createElement("div");
+  card.style.cssText="background:#fff;border-radius:18px;padding:18px;max-width:420px;width:100%;max-height:90vh;overflow:auto;box-sizing:border-box";
+  card.innerHTML='<div style="font-weight:900;font-size:18px">보호자 동의</div>';
+  card.appendChild(consentBox());
+  var close=document.createElement("button");close.type="button";close.textContent="닫기";
+  close.style.cssText="display:block;width:100%;padding:11px;border:0;border-radius:10px;background:#eef1f6;font-weight:800;font-size:15px;cursor:pointer";
+  close.onclick=function(){wrap.remove();};
+  card.appendChild(close);wrap.appendChild(card);document.body.appendChild(wrap);
+}
+var bannerEl=null;
+function hideBanner(){if(bannerEl){bannerEl.remove();bannerEl=null;}}
+function manageBanner(){
+  var g=grade();
+  if(consented()||!nickname()||g<1||g>6){hideBanner();return;}
+  if(bannerEl||!document.body)return;
+  bannerEl=document.createElement("div");
+  bannerEl.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99998;background:#22304a;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.25)";
+  bannerEl.innerHTML='<span style="flex:1">보호자 동의 전이라 기록은 이 기기에만 저장돼요.</span>';
+  var b=document.createElement("button");b.type="button";b.textContent="보호자 동의하기";
+  b.style.cssText="flex:none;padding:9px 12px;border:0;border-radius:10px;background:#ffb703;color:#3a2a00;font-weight:800;cursor:pointer";
+  b.onclick=openConsentModal;
+  var x=document.createElement("button");x.type="button";x.textContent="✕";x.setAttribute("aria-label","닫기");
+  x.style.cssText="flex:none;padding:6px;border:0;background:none;color:#fff;cursor:pointer";
+  x.onclick=hideBanner;
+  bannerEl.appendChild(b);bannerEl.appendChild(x);document.body.appendChild(bannerEl);
+}
+function augmentModals(){
+  var notices=document.querySelectorAll(".kk-privacy-notice:not([data-kk-guardian])");
+  notices.forEach(function(n){
+    n.setAttribute("data-kk-guardian","1");
+    n.textContent="닉네임·학년·점수는 보호자 동의 후 서버에 저장돼 순위표에 보여요. 동의 전에는 이 기기(브라우저)에만 저장돼요. 실명은 쓰지 마세요.";
+    n.parentNode.insertBefore(consentBox(),n.nextSibling);
+  });
+}
+function init(){
+  augmentModals();
+  try{new MutationObserver(augmentModals).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  checkConsent().then(manageBanner);
+  setInterval(manageBanner,3000);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+window.kkGuardianConsent={open:openConsentModal,check:checkConsent,consented:consented};
+})();
+
+</script>
 </head>
 <body class="math"><header><div class="bar"><a class="brand kk-logo" href="https://www.kkangdago.com/" aria-label="깡다고 홈"><span class="identity" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 122" fill="currentColor" aria-hidden="true">
 <path d="M104 31C108 13 84 10 66 14C33 19 8 45 4 73C0 102 26 110 56 99C81 90 102 69 100 48C99 41 93 39 84 40L61 45C48 48 44 66 57 65L70 62C60 81 27 84 37 60C44 43 61 36 74 39C90 43 101 40 104 31Z"/>
