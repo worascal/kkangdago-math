@@ -697,7 +697,7 @@ function onCorrect(){
   var mult=(state.current&&state.current.mult)||1;
   var challenge=!!(kkGrade()&&state.level&&kkGrade()<state.level.grade);
   if(challenge) mult=mult*1.2;
-  if(mult!==1){ gained=Math.round(gained*mult); extra+=" "+(challenge?"위 학년 도전 보너스":"심화 문제")+" "+(Math.round(mult*100)/100)+"배 점수!"; }
+  if(mult!==1){ gained=Math.round(gained*mult); extra+=" "+(challenge?"위 학년 도전 보너스":"심화 문제")+" "+(Math.round(mult*100)/100)+"배 점수"+(challenge?"!":"·코인!");/*kk-coin-advanced*/ }
   if(state.hintUsed){gained=Math.round(gained/2);extra+=" 힌트 사용으로 득점 1/2!";}/*kk-hint-half*/state.score+=gained;
   updateStats();
   soundGood();

@@ -231,7 +231,7 @@ body{background-color:#fffaf1}
 
 
 <footer><a href="/">깡다고 수학</a> · <a href="https://www.kkangdago.com/">전체 과목</a> · <a href="/privacy.html">개인정보처리방침</a></footer>
-<script src="/study-v1.js?v=scratchpad-20261231"></script>
+<script src="/study-v1.js?v=advanced-coin-20261231"></script>
 <!-- 깡코인 적립 (2026-12-27) -->
 <style>
 .kk-coin-chip{display:inline-flex;align-items:center;gap:4px;background:#fff3cf;color:#8a5a00;border-radius:40px;padding:3px 12px;font-size:14px;font-weight:800}
@@ -317,11 +317,12 @@ function sync(){
 }
 function coinSubjectMult(){return /^(coding|science|history|typing|clock)\./.test(location.hostname)?0.5:1;}/*kk-coin-subject-half*/
 function coinBelowGradeMult(){var g=parseInt(storeGet("kk-grade"),10);var game=document.getElementById("game");if(!(g>=1&&g<=7)||!game||!game.classList.contains("on"))return 1;var lv=(typeof state!=="undefined"&&state)?state.level:null;var ug=lv?(lv.grade||parseInt(lv.id,10)):0;return (ug&&g>ug)?0.5:1;}/*kk-coin-below-grade*/
+function coinAdvancedMult(){var game=document.getElementById("game");if(!game||!game.classList.contains("on"))return 1;var lv=(typeof state!=="undefined"&&state)?state.level:null;return (lv&&lv.topics==="문장제 심화")?1.5:1;}/*kk-coin-advanced*/
 function earn(n){
   n=Math.floor(n);if(n<=0)return 0;
   var room=coinDayCap()-todayEarned();if(room<=0)return 0;
   var frac=parseFloat(storeGet("kk-coin-frac"))||0;
-  var total=frac+n*coinWeight()*coinSubjectMult()*coinBelowGradeMult();
+  var total=frac+n*coinWeight()*coinSubjectMult()*coinBelowGradeMult()*coinAdvancedMult();
   var whole=Math.floor(total+1e-9);
   if(whole>=room){whole=room;storeSet("kk-coin-frac","0");}
   else storeSet("kk-coin-frac",String(Math.round((total-whole)*1000)/1000));
@@ -344,7 +345,7 @@ function openSettings(){
   var g=goal();
   var m=document.createElement("div");m.className="coin-modal";
   m.innerHTML='<div class="coin-box"><h3>🪙 깡코인 부모 설정</h3>'
-    +'<p style="margin:0;color:#6b7889;font-weight:600;font-size:14px">목표를 정해두면 아이가 진행바를 보면서 모아요. 적립 배율은 1~2학년 1.0배, 3~4학년 1.3배, 5~6학년·성인 1.6배이고, 하루 상한은 학년별로 200/260/320개예요. 코딩·과학·한국사·끝말잇기·시계는 코인 절반이에요. 자기 학년보다 아래 단원은 코인 절반이에요.</p>'
+    +'<p style="margin:0;color:#6b7889;font-weight:600;font-size:14px">목표를 정해두면 아이가 진행바를 보면서 모아요. 적립 배율은 1~2학년 1.0배, 3~4학년 1.3배, 5~6학년·성인 1.6배이고, 하루 상한은 학년별로 200/260/320개예요. 코딩·과학·한국사·끝말잇기·시계는 코인 절반이에요. 자기 학년보다 아래 단원은 코인 절반이에요. 수학 문장제 심화는 코인 1.5배예요.</p>'
     +'<label>목표 코인 (개)<input type="number" id="coinGoalCoins" min="10" step="10" value="'+g.coins+'"></label>'
     +'<button type="button" class="coin-save" id="coinSave">저장하기</button>'
     +(bal()>=g.coins?'<button type="button" class="coin-exchange" id="coinExchange">목표 교환 · 코인 '+fmt(g.coins)+'개 차감</button>':"")
