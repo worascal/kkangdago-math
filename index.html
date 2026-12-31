@@ -231,7 +231,7 @@ body{background-color:#fffaf1}
 
 
 <footer><a href="/">깡다고 수학</a> · <a href="https://www.kkangdago.com/">전체 과목</a> · <a href="/privacy.html">개인정보처리방침</a></footer>
-<script src="/study-v1.js?v=coin-below-qlines-20261230"></script>
+<script src="/study-v1.js?v=scratchpad-20261231"></script>
 <!-- 깡코인 적립 (2026-12-27) -->
 <style>
 .kk-coin-chip{display:inline-flex;align-items:center;gap:4px;background:#fff3cf;color:#8a5a00;border-radius:40px;padding:3px 12px;font-size:14px;font-weight:800}
@@ -554,5 +554,56 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   .q-text.xxlong{font-size:clamp(16px,4.1vw,21px)!important;line-height:1.58!important}
 }
 </style>
+
+<!-- kk-math-scratchpad -->
+<style>
+#kkScratchBtn{margin-left:8px;min-height:40px;padding:7px 16px;border-radius:999px;border:2px solid #2563eb;background:#eff6ff;color:#1d4ed8;font-weight:800;font-size:14.5px;cursor:pointer}
+#kkScratch{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fffdf5;border-top:3px solid #2563eb;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);padding:8px 12px calc(10px + env(safe-area-inset-bottom));display:none}
+#kkScratch.open{display:block}
+#kkScratch .kk-sc-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#kkScratch .kk-sc-title{font-weight:900;color:#1e3a8a;margin-right:auto}
+#kkScratch button{min-height:38px;padding:6px 16px;border-radius:999px;border:2px solid #cbd5e1;background:#fff;font-weight:800;cursor:pointer}
+#kkScratchCanvas{display:block;width:100%;height:min(38vh,320px);background:#fff;border:2px dashed #bfdbfe;border-radius:14px;touch-action:none}
+</style>
+<div id="kkScratch" aria-label="필기 공간">
+  <div class="kk-sc-head"><span class="kk-sc-title">✏️ 필기 공간</span>
+  <button type="button" id="kkScratchClear">지우기</button>
+  <button type="button" id="kkScratchClose">닫기</button></div>
+  <canvas id="kkScratchCanvas"></canvas>
+</div>
+<script>
+(function(){
+  var area=document.getElementById("hintArea"); if(!area) return;
+  var btn=document.createElement("button"); btn.type="button"; btn.id="kkScratchBtn"; btn.textContent="✏️ 필기";
+  area.appendChild(btn);
+  var sheet=document.getElementById("kkScratch"), cv=document.getElementById("kkScratchCanvas"), ctx=cv.getContext("2d");
+  var drawing=false,last=null;
+  function resize(keep){
+    var r=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+    var img=null;
+    if(keep && cv.width) { img=document.createElement("canvas"); img.width=cv.width; img.height=cv.height; img.getContext("2d").drawImage(cv,0,0); }
+    cv.width=Math.max(1,Math.round(r.width*dpr)); cv.height=Math.max(1,Math.round(r.height*dpr));
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.lineWidth=3; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle="#1e40af";
+    if(img) ctx.drawImage(img,0,0,r.width,r.height);
+  }
+  function clear(){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.restore(); }
+  function pos(e){ var r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+  btn.addEventListener("click",function(){
+    var open=sheet.classList.toggle("open");
+    btn.textContent=open?"✏️ 필기 닫기":"✏️ 필기";
+    if(open) resize(true);
+  });
+  document.getElementById("kkScratchClose").addEventListener("click",function(){ sheet.classList.remove("open"); btn.textContent="✏️ 필기"; });
+  document.getElementById("kkScratchClear").addEventListener("click",clear);
+  cv.addEventListener("pointerdown",function(e){ e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing=true; last=pos(e);
+    ctx.beginPath(); ctx.arc(last.x,last.y,1.6,0,7); ctx.fillStyle="#1e40af"; ctx.fill(); });
+  cv.addEventListener("pointermove",function(e){ if(!drawing) return; e.preventDefault(); var p=pos(e);
+    ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; });
+  ["pointerup","pointercancel"].forEach(function(t){ cv.addEventListener(t,function(){ drawing=false; last=null; }); });
+  window.addEventListener("resize",function(){ if(sheet.classList.contains("open")) resize(true); });
+  var q=document.getElementById("qText");
+  if(q && window.MutationObserver){ new MutationObserver(function(){ clear(); }).observe(q,{childList:true,characterData:true,subtree:true}); }
+})();
+</script>
 </body>
 </html>

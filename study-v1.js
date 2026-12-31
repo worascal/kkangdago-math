@@ -1,3 +1,4 @@
+/*kk-math-digit-fix*/
 /*kk-coin-below-grade*/
 /*kk-coin-subject-half*/
 
@@ -78,7 +79,7 @@ var LEVELS=[
     function(){ var a=ri(215,789),b=ri(128,789); return P("세 자리 덧셈",fmt(a)+" + "+fmt(b)+" = ?",a+b,null,"일의 자리부터 차례로 더하고, 받아올림을 잊지 마세요."); },
     function(){ var a=ri(421,989),b=ri(135,a-120); return P("세 자리 뺄셈",fmt(a)+" − "+fmt(b)+" = ?",a-b,null,"일의 자리부터 빼고, 못 빼면 윗자리에서 빌려오세요."); },
     function(){ var b=ri(2,9),q=ri(3,9); return P("나눗셈 기초",(b*q)+" ÷ "+b+" = ?",q,null,b+"단 구구단에서 "+(b*q)+kkNumPart(b*q,"이","가")+" 되는 곱셈을 찾아보세요."); },
-    function(){ var b=ri(3,9),q=ri(11,29); return P("두 자리 ÷ 한 자리",(b*q)+" ÷ "+b+" = ?",q,null,"십의 자리부터 나누고, 남은 수와 일의 자리를 합쳐 다시 나눠보세요."); },
+    function(){ var b=ri(3,9),q=ri(11,Math.floor(99/b)); return P("두 자리 ÷ 한 자리",(b*q)+" ÷ "+b+" = ?",q,null,"십의 자리부터 나누고, 남은 수와 일의 자리를 합쳐 다시 나눠보세요."); },
     function(){ var d=pick([5,7,8,9,10]),a=ri(1,d-2),b=ri(1,d-a-1); return P("분수 기초",a+"/"+d+" + "+b+"/"+d+" = ?", (a+b)/d, fracStr(a+b,d), "분모가 같으면 분자끼리만 더해요. 위에 분자, 아래에 분모를 입력하세요."); },
     function(){ var a=ri(12,49),b=ri(3,9); return P("곱셈 기초",a+" × "+b+" = ?",a*b,null,a+kkNumPart(a,"을","를")+" 십의 자리와 일의 자리로 나눠 각각 "+b+kkNumPart(b,"을","를")+" 곱해보세요."); }
   ]},
@@ -87,8 +88,8 @@ var LEVELS=[
   example:"365 ÷ 5 = ?",
   guide:"두 자리 × 한 자리 곱셈과 세 자리 ÷ 한 자리 나눗셈을 배워요. 나머지가 있는 나눗셈도 여기서 나와요.",
   gens:[
-    function(){ var b=ri(3,9),q=ri(102,289); return P("세 자리 ÷ 한 자리",(b*q)+" ÷ "+b+" = ?",q,null,"백의 자리부터 한 자리씩 나눠보세요. 세로셈으로 차근차근요."); },
-    function(){ var b=ri(3,9),q=ri(24,98),r=ri(1,b-1); return PR("나머지가 있는 나눗셈",(b*q+r)+" ÷ "+b+" = ?",q,r,b+kkNumPart(b,"으로","로")+" 나눌 수 있는 가장 큰 몫을 찾고, 남은 수가 나머지예요."); },
+    function(){ var b=ri(3,9),q=ri(102,Math.floor(999/b)); return P("세 자리 ÷ 한 자리",(b*q)+" ÷ "+b+" = ?",q,null,"백의 자리부터 한 자리씩 나눠보세요. 세로셈으로 차근차근요."); },
+    function(){ var b=ri(3,9),q=ri(34,98),r=ri(1,b-1); return PR("나머지가 있는 나눗셈",(b*q+r)+" ÷ "+b+" = ?",q,r,b+kkNumPart(b,"으로","로")+" 나눌 수 있는 가장 큰 몫을 찾고, 남은 수가 나머지예요."); },
     function(){ var a=ri(23,89),b=ri(3,9); return P("두 자리 × 한 자리",a+" × "+b+" = ?",a*b,null,"일의 자리부터 곱하고 받아올림을 더해주세요."); },
     function(){ var a=ri(12,49),b=ri(11,29); return P("두 자리 × 두 자리",a+" × "+b+" = ?",a*b,null,b+kkNumPart(b,"을","를")+" "+(Math.floor(b/10)*10)+"과 "+(b%10)+kkNumPart(b%10,"으로","로")+" 나눠 각각 곱한 뒤 더해보세요."); },
     function(){ var d=pick([6,7,8,9,10,12]),a=ri(3,d-1),b=ri(1,a-1); return P("분수 뺄셈",a+"/"+d+" − "+b+"/"+d+" = ?",(a-b)/d,fracStr(a-b,d),"분모는 그대로, 분자끼리만 빼요. 위에 분자, 아래에 분모를 입력하세요."); },
