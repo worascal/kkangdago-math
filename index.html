@@ -323,18 +323,23 @@ function coinSubjectMult(){return /^(coding|science|history|typing|clock)\./.tes
 function coinBelowGradeMult(){var g=parseInt(storeGet("kk-grade"),10);var game=document.getElementById("game");if(!(g>=1&&g<=7)||!game||!game.classList.contains("on"))return 1;var lv=(typeof state!=="undefined"&&state)?state.level:null;var ug=lv?(lv.grade||parseInt(lv.id,10)):0;return (ug&&g>ug)?0.5:1;}/*kk-coin-below-grade*/
 function coinAdvancedMult(){var game=document.getElementById("game");if(!game||!game.classList.contains("on"))return 1;var lv=(typeof state!=="undefined"&&state)?state.level:null;return (lv&&lv.topics==="문장제 심화")?1.5:1;}/*kk-coin-advanced*/
 function earn(n){
-  n=Math.floor(n)*10;if(n<=0)return 0;/*kk-coin-rescale*/
-  var room=coinDayCap()-todayEarned();if(room<=0)return 0;
-  var frac=parseFloat(storeGet("kk-coin-frac"))||0;
-  var total=frac+n*coinWeight()*coinSubjectMult()*coinBelowGradeMult()*coinAdvancedMult();
-  var whole=Math.floor(total+1e-9);
-  if(whole>=room){whole=room;storeSet("kk-coin-frac","0");}
-  else storeSet("kk-coin-frac",String(Math.round((total-whole)*1000)/1000));
-  if(whole<=0)return 0;
-  var h=hist();h[TODAY]=(h[TODAY]||0)+whole;saveHist(h);
-  storeSet("kk-coin-bal",String(bal()+whole));
-  render();sync();toast("🪙 +"+whole+" 깡코인!");
-  return whole;
+  n=Math.floor(n)*10;if(n<=0)return 0;/*kk-coin-overflow-50 2027-01-01: 한도 초과분 1/50 적립, 소수점 누적*/
+  var raw=n*coinWeight()*coinSubjectMult()*coinBelowGradeMult()*coinAdvancedMult();
+  var room=coinDayCap()-todayEarned();
+  var give=0;
+  if(room>0){
+    var total=(parseFloat(storeGet("kk-coin-frac"))||0)+raw;
+    if(total<=room){give=Math.floor(total+1e-9);storeSet("kk-coin-frac",String(Math.round((total-give)*10000)/10000));}
+    else{give=room;storeSet("kk-coin-frac","0");var ov=(parseFloat(storeGet("kk-coin-ofrac"))||0)+(total-room)/50;var og=Math.floor(ov+1e-9);give+=og;storeSet("kk-coin-ofrac",String(Math.round((ov-og)*10000)/10000));}
+  }else{
+    var ov2=(parseFloat(storeGet("kk-coin-ofrac"))||0)+raw/50;
+    give=Math.floor(ov2+1e-9);storeSet("kk-coin-ofrac",String(Math.round((ov2-give)*10000)/10000));
+  }
+  if(give<=0)return 0;
+  var hh=hist();hh[TODAY]=(hh[TODAY]||0)+give;saveHist(hh);
+  storeSet("kk-coin-bal",String(bal()+give));
+  render();sync();toast("🪙 +"+give+" 깡코인!");
+  return give;
 }
 window.kkCoinEarn=earn;
 window.kkCoinBal=bal;
@@ -349,7 +354,7 @@ function openSettings(){
   var g=goal();
   var m=document.createElement("div");m.className="coin-modal";
   m.innerHTML='<div class="coin-box"><h3>🪙 깡코인 부모 설정</h3>'
-    +'<p style="margin:0;color:#6b7889;font-weight:600;font-size:14px">목표를 정해두면 아이가 진행바를 보면서 모아요. 적립 배율은 1~2학년 1.0배, 3~4학년 1.3배, 5~6학년·성인 1.6배이고, 하루 상한은 학년별로 800/1,100/1,500개예요. 정답 10개, 3연속마다 +20개, 10연속 완주 +100개, 출석 기본 100개에 연속 출석 하루마다 +50개(최대 +500개)예요. 코딩·과학·한국사·끝말잇기·시계는 코인 절반이에요. 자기 학년보다 아래 단원은 코인 절반이에요. 수학 문장제 심화는 코인 1.5배예요.</p>'
+    +'<p style="margin:0;color:#6b7889;font-weight:600;font-size:14px">목표를 정해두면 아이가 진행바를 보면서 모아요. 적립 배율은 1~2학년 1.0배, 3~4학년 1.3배, 5~6학년·성인 1.6배이고, 하루 상한은 학년별로 800/1,100/1,500개이고, 한도를 넘으면 1/50씩 쌓여요. 정답 10개, 3연속마다 +20개, 10연속 완주 +100개, 출석 기본 100개에 연속 출석 하루마다 +50개(최대 +500개)예요. 코딩·과학·한국사·끝말잇기·시계는 코인 절반이에요. 자기 학년보다 아래 단원은 코인 절반이에요. 수학 문장제 심화는 코인 1.5배예요.</p>'
     +'<label>목표 코인 (개)<input type="number" id="coinGoalCoins" min="10" step="10" value="'+g.coins+'"></label>'
     +'<button type="button" class="coin-save" id="coinSave">저장하기</button>'
     +(bal()>=g.coins?'<button type="button" class="coin-exchange" id="coinExchange">목표 교환 · 코인 '+fmt(g.coins)+'개 차감</button>':"")
