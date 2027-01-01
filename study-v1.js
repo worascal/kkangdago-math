@@ -389,12 +389,12 @@ function kkPaintUnitRanks(){
       var mine=kkMyBestFor(lv.id,unitName);
       var top=kkUnitTops[lv.id+"|"+unitName];
       var parts=[];
-      if(mine>0) parts.push("내 최고 "+fmt(mine)+"점");
-      if(top) parts.push(kkUnitTopLabelFor(lv)+" "+fmt(top.score)+"점 ("+top.nickname+")");
+      if(top) parts.push("🥇 "+kkUnitTopLabelFor(lv)+" "+fmt(top.score)+"점 ("+top.nickname+")");
+      if(mine>0) parts.push("🏆 내 최고 "+fmt(mine)+"점");
       var em=span.querySelector(".unit-rank");
       if(!parts.length){ if(em) em.remove(); return; }
       if(!em){ em=document.createElement("em"); em.className="unit-rank"; span.appendChild(em); }
-      em.textContent=parts.join(" · ");
+      em.textContent=parts.join("\n"); /* kk-unit-two-lines */
     }catch(e){}
   });
 }
@@ -422,7 +422,7 @@ function kkLoadUnitTops(){
     +".best-banner .rank-top{opacity:.92}"
     +".best-banner .rank-btn{white-space:nowrap}"
     +".unit span{flex-wrap:wrap}"
-    +".unit .unit-rank{flex-basis:100%;font-style:normal;font-size:12px;font-weight:600;color:#667998;line-height:1.35;overflow-wrap:anywhere}";
+    +".unit .unit-rank{flex-basis:100%;font-style:normal;font-size:12px;font-weight:600;color:#667998;line-height:1.45;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}";
   document.head.appendChild(st);
   setTimeout(function(){ kkPaintUnitRanks(); kkLoadUnitTops(); },0);
   ["backBtn","changeBtn"].forEach(function(bid){
