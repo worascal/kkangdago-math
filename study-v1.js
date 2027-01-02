@@ -1,3 +1,4 @@
+/*kk-hint-remove 2027-01-02*/
 /*kk-math-digit-fix*/
 /*kk-coin-below-grade*/
 /*kk-coin-subject-half*/
@@ -588,7 +589,7 @@ function nextProblem(){
   $("qSub").textContent=p.sub||"";
   $("fbMsg").textContent=""; $("fbMsg").className="msg";
   $("fbDetail").innerHTML=""; $("fbAction").innerHTML="";
-  $("hintText").textContent=""; state.hintUsed=false; $("hintBtn").style.display="";
+    
   renderAnswerInputs(p);
   startTimer();
   var first=document.querySelector(".ans-input");
@@ -698,15 +699,15 @@ function onCorrect(){
   var challenge=!!(kkGrade()&&state.level&&kkGrade()<state.level.grade);
   if(challenge) mult=mult*1.2;
   if(mult!==1){ gained=Math.round(gained*mult); extra+=" "+(challenge?"위 학년 도전 보너스":"심화 문제")+" "+(Math.round(mult*100)/100)+"배 점수"+(challenge?"!":"·코인!");/*kk-coin-advanced*/ }
-  if(state.hintUsed){gained=Math.round(gained/2);extra+=" 힌트 사용으로 득점 1/2!";}/*kk-hint-half*/state.score+=gained;
+  state.score+=gained;
   updateStats();
   soundGood();
   var card=$("qCard"); card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
   var praise=pick(["정답이에요!","맞혔어요!","완벽해요!","그렇죠!","멋져요!"]);
-  $("fbMsg").textContent=praise+" +"+gained+"점 (기본 100 + 속도 보너스 "+speedBonus+(streakBonus?" + 연속 "+streakBonus:"")+")"+(state.hintUsed?" · 힌트 득점 1/2":"")+" · 지금 "+state.score+"점";
+  $("fbMsg").textContent=praise+" +"+gained+"점 (기본 100 + 속도 보너스 "+speedBonus+(streakBonus?" + 연속 "+streakBonus:"")+")"+" · 지금 "+state.score+"점";
   $("fbMsg").className="msg good";
   $("fbDetail").innerHTML=state.total>=10?"10문제 완료!":("연속 <b>"+state.streak+"문제</b>째 맞히는 중이에요."+extra);
-  $("hintBtn").style.display="none"; $("hintText").textContent="";
+   
   if(state.total>=10){ setTimeout(celebrate,700); }
   else setTimeout(nextProblem,1100);
 }
@@ -719,7 +720,7 @@ function onWrong(timeout){
   $("fbMsg").className="msg bad";
   $("fbDetail").innerHTML="정답은 <b>"+state.current.display+"</b>이에요. 지금 <b>"+state.score+"점</b> · "+state.total+" / 10문제예요."+
     (state.current.hint?"<br />"+state.current.hint:"");
-  $("hintBtn").style.display="none"; $("hintText").textContent="";
+   
   $("fbAction").innerHTML='<button type="button" class="next-btn" id="nextBtn">'+(state.total>=10?"결과 보기":"다음 문제 →")+'</button>';
   $("nextBtn").addEventListener("click",function(){if(state.total>=10)celebrate();else nextProblem();});
   $("nextBtn").focus();
@@ -779,9 +780,6 @@ $("changeBtn").addEventListener("click",goHome);
 $("againBtn").addEventListener("click",function(){
   $("overlay").classList.remove("on");
   state.streak=0; state.score=0; state.correct=0; state.total=0; updateStats(); nextProblem();
-});
-$("hintBtn").addEventListener("click",function(){state.hintUsed=true;
-  $("hintText").textContent=state.current&&state.current.hint?state.current.hint:"천천히 한 단계씩 계산해보세요.";
 });
 $("soundBtn").addEventListener("click",function(){
   state.sound=!state.sound;

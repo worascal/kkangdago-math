@@ -156,8 +156,8 @@ body{background-color:#fffaf1}
           <p>처음에는 시간제한을 끄거나 90초로 두고 정확하게 푸는 연습부터 하세요. 익숙해지면 60초, 30초로 줄여가면 돼요.</p>
         </div>
         <div class="tip">
-          <h3>틀린 문제는 힌트로</h3>
-          <p>막히면 힌트 버튼을 눌러 풀이 방향을 확인하세요. 정답을 바로 보는 것보다 힌트를 보고 스스로 끝내는 경험이 중요해요.</p>
+          <h3>틀린 문제는 다시 풀어보기</h3>
+          <p>막히면 천천히 한 단계씩 계산해보세요. 틀렸을 때 나오는 해설을 읽고 스스로 끝내는 경험이 중요해요.</p>
         </div>
       </div>
     </section>
@@ -209,8 +209,6 @@ body{background-color:#fffaf1}
       <div class="detail" id="fbDetail"></div>
       <div id="fbAction"></div>
       <div id="hintArea">
-        <button class="hint-btn" id="hintBtn" type="button">힌트 보기 · 득점 1/2</button>
-        <div class="hint-text" id="hintText"></div>
       </div>
     </div>
   </section>
@@ -231,7 +229,7 @@ body{background-color:#fffaf1}
 
 
 <footer><a href="/">깡다고 수학</a> · <a href="https://www.kkangdago.com/">전체 과목</a> · <a href="/privacy.html">개인정보처리방침</a></footer>
-<script src="/study-v1.js?v=unit-two-lines-20270101"></script>
+<script src="/study-v1.js?v=hint-remove-20270102"></script>
 <!-- 깡코인 적립 (2026-12-27) -->
 <style>
 .kk-coin-chip{display:inline-flex;align-items:center;gap:4px;background:#fff3cf;color:#8a5a00;border-radius:40px;padding:3px 12px;font-size:14px;font-weight:800}
@@ -615,5 +613,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   if(q && window.MutationObserver){ new MutationObserver(function(){ clear(); }).observe(q,{childList:true,characterData:true,subtree:true}); }
 })();
 </script>
+<!--kk-hint-remove 2027-01-02: 힌트 제거-->
 </body>
 </html>
